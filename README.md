@@ -4,7 +4,7 @@ Projet académique d’ingénierie Big Data pour analyser les tendances des rés
 
 ## État du projet
 
-**Initialisation documentaire uniquement.** Aucun collecteur, pipeline, modèle, service API, dashboard ou environnement Docker n’est implémenté ni testé. Aucun démarrage n’est disponible à ce stade. Les schémas décrivent une cible à valider progressivement.
+**Phase 0 validée**, commit `236f44f`. La **phase 1 de compatibilité et dimensionnement est validée sur les plans documentaire et architectural**. Les versions étudiées sont retenues comme références initiales, sous réserve des tests d’intégration et de la qualification de sécurité de chaque composant. Toutes les réserves identifiées restent ouvertes ; les problèmes bloquants devront être traités avant le démarrage du composant concerné. Aucun collecteur, pipeline, modèle, service API, dashboard ou environnement Docker n’est implémenté ni testé. Aucun démarrage n’est disponible à ce stade.
 
 ## Objectifs
 
@@ -51,13 +51,15 @@ L’intégration NLP, les contrats de données et les chemins précis d’écrit
 | Supervision | Prometheus, Grafana |
 | Qualité et CI | Pytest, GitHub Actions |
 
-Les versions non indiquées et les dépendances transitives seront choisies après une étude de compatibilité. Aucun remplacement de technologie validée n’est autorisé sans accord.
+Les versions exactes de [la matrice de compatibilité](docs/compatibility-matrix.md) sont retenues comme références initiales, sans modification de leurs valeurs ni levée des réserves. Aucun remplacement de technologie validée n’est autorisé sans accord ; les dépendances transitives devront être verrouillées et testées lors d’une phase ultérieure autorisée.
 
 ## Contraintes de conception
 
 La machine dispose d’un Intel Core i7-13650HX (14 cœurs, 20 threads), de 16 Go de RAM, de 7,61 Go alloués à Docker et d’environ 31 Go de disque libre au cadrage. Les images `apache/hadoop:3.4.3` et `mongo:8` sont signalées comme déjà disponibles ; leur présence et leur fonctionnement n’ont pas été vérifiés lors de cette initialisation.
 
-Le développement privilégiera un débit borné, des rétentions courtes et mesurées et des scénarios d’exécution par phases. Faire fonctionner simultanément toute la plateforme n’est pas un critère acquis. Aucun ancien conteneur, volume ou jeu de données d’un autre projet ne doit être modifié ou supprimé.
+Le [diagnostic finalisé du 30 novembre 2026](docs/infrastructure-sizing.md) relève **34,361 Gio de disque libre**, **1,367 Gio de RAM physique libre** et **7,611 Gio de mémoire totale Docker**. Docker Desktop est actif et les anciens conteneurs, images, volumes et réseaux ont été inventoriés sans modification. Un écart persiste entre les compteurs de `docker info` et les états `ps`/`inspect` ; les chiffres du cadrage ci-dessus sont historiques.
+
+Le développement privilégiera un débit borné, des rétentions limitées et des scénarios d’exécution par phases. Les deux topologies sont retenues : **A pour le développement quotidien**, **B pour la démonstration avec deux DataNodes/deux workers Spark, sous condition de ressources disponibles**. Les ressources mesurées ne permettent pas encore de valider leur démarrage, et l’audit de dépendances conserve des réserves de sécurité. Faire fonctionner simultanément toute la plateforme n’est pas un critère acquis. Aucun ancien conteneur, volume ou jeu de données d’un autre projet ne doit être modifié ou supprimé.
 
 ## Organisation
 
@@ -83,7 +85,10 @@ Le développement privilégiera un débit borné, des rétentions courtes et mes
 - [Roadmap et critères de validation](docs/roadmap.md)
 - [Décisions techniques](docs/technical-decisions.md)
 - [Gouvernance des données](docs/data-governance.md)
+- [Matrice de compatibilité et sources](docs/compatibility-matrix.md)
+- [Diagnostic et dimensionnement des deux topologies](docs/infrastructure-sizing.md)
+- [Plan réseau, volumes et rétentions](docs/network-and-storage.md)
 
 `.env.example` contient uniquement des exemples fictifs, sans effet tant qu’aucun composant ne les lit. Ne jamais y placer de vrais identifiants. Les fichiers `.env` locaux sont ignorés par Git ; cette protection ne remplace pas une vérification avant publication.
 
-Travailler tâche par tâche et attendre la validation de cette initialisation avant tout développement supplémentaire. Aucun commit ni push automatique.
+Travailler tâche par tâche. La validation documentaire et architecturale de la phase 1 n’autorise pas l’implémentation : attendre une autorisation explicite de la phase 2. Aucun commit ni push automatique.

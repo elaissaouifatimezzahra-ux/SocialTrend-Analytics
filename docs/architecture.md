@@ -2,7 +2,7 @@
 
 ## Statut et périmètre
 
-Ce document décrit une cible, sans service implémenté ou démarré. Les débits, latences, versions manquantes, ports, schémas et paramètres de rétention doivent être validés par des mesures. « Temps quasi réel » est un objectif ; aucun engagement chiffré n’est encore établi.
+Ce document décrit une cible, sans service implémenté ou démarré. La phase 0 est validée ; la phase 1 fournit des versions, ports et budgets proposés dans les documents spécialisés liés ci-dessous, sans validation d’exécution. Les schémas, débits et latences doivent encore être contractualisés et mesurés. « Temps quasi réel » est un objectif ; aucun engagement chiffré n’est encore établi.
 
 ## Flux de données
 
@@ -41,20 +41,9 @@ Le pipeline ne garantit pas encore une livraison exactement une fois de bout en 
 
 ## Exécution adaptée au poste
 
-Le budget Docker est de 7,61 Go de RAM, avec environ 31 Go de disque libre au cadrage. Il ne constitue pas une réservation exclusive pour ce projet. Vérifier les usages des autres projets avant toute future exécution.
+La capacité Docker mesurée à 7,611 Gio n’est pas une réservation exclusive. Le [dimensionnement](infrastructure-sizing.md) centralise le diagnostic finalisé du 30 novembre 2026, ses limites et les budgets par conteneur : topologie A avec Spark local et un DataNode ; topologie B conditionnelle avec deux DataNodes et deux workers Spark Standalone. Ces topologies sont acceptées en principe, sans validation de démarrage sur la RAM libre actuelle. Les deux conservent un seul broker Kafka et une seule instance MongoDB, sans haute disponibilité physique.
 
-La cible pédagogique utilisera une topologie locale minimale : Kafka à un broker, HDFS à un NameNode et un DataNode, MongoDB à une instance et Spark en mode local ou avec un seul worker à arbitrer. Cette topologie illustre les interfaces Big Data ; elle n’offre ni haute disponibilité ni tolérance aux pannes d’un vrai cluster. La réplication HDFS envisagée pour ce poste est de 1, à confirmer.
-
-Prévoir des profils Compose ou des scénarios distincts :
-
-| Scénario envisagé | Charge principale | Validation attendue |
-| --- | --- | --- |
-| Ingestion bornée | Collecteur, Kafka, HDFS, Spark minimal | Débit et reprise sans saturation |
-| Analyse différée | HDFS, Spark Batch et NLP, MongoDB | Durée, mémoire et qualité des calculs |
-| Consultation | MongoDB, API et frontend | Fraîcheur et cohérence des résultats |
-| Observation ciblée | Prometheus et Grafana avec un scénario réduit | Surcoût acceptable |
-
-Les scénarios peuvent nécessiter des données persistées entre les phases ; leur orchestration et leurs dépendances seront précisées lors de la phase infrastructure. Les plafonds CPU/RAM par service et les budgets disque seront établis avant démarrage. Ne pas allouer tous les threads aux traitements Spark. Borner la collecte et la rétention, surveiller la croissance des checkpoints, journaux, images et petits fichiers Parquet.
+Les profils de consultation, monitoring et NLP différé, les conditions de simultanéité et les garde-fous sont décrits dans ce même document. Les versions et compatibilités conditionnelles sont centralisées dans [la matrice](compatibility-matrix.md) ; ports, DNS, persistance et rétentions dans [le plan réseau et stockage](network-and-storage.md). Tous ces nouveaux choix restent Proposés. Aucun Compose exécutable n’est créé en phase 1.
 
 Utiliser des ressources Docker propres au projet et des ports sans collision. Ne jamais réutiliser, modifier ou supprimer les ressources d’autres projets. Aucun nettoyage global n’est autorisé.
 

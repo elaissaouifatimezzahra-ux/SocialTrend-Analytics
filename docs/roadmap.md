@@ -2,12 +2,12 @@
 
 ## Règle d’avancement
 
-Seule la phase 0 est autorisée dans la mission actuelle. Chaque phase suivante demande une validation explicite de son périmètre avant son lancement. Les critères ci-dessous sont des conditions futures, pas des résultats acquis. Aucun calendrier ni niveau de performance n’est encore garanti.
+La phase 0 est officiellement validée (commit `236f44f`). La phase 1 est validée sur les plans documentaire et architectural ; ses versions sont retenues comme références initiales, sous réserve des tests d’intégration et de la qualification de sécurité de chaque composant. La topologie A est retenue pour le développement quotidien ; B reste conditionnelle aux ressources disponibles. Les réserves ne sont pas levées et les problèmes bloquants devront être traités avant le démarrage du composant concerné. La phase 2 n’est pas autorisée. Chaque phase suivante demande une validation explicite de son périmètre avant son lancement. Aucun résultat d’exécution, calendrier ou niveau de performance n’est garanti par cette validation.
 
 | Phase | Tâches prévues | Dépendances | Critères de validation |
 | --- | --- | --- | --- |
-| 0 — Initialisation | Créer l’ossature, les instructions, les conventions et la documentation | Dépôt local vide | Arborescence complète, liens cohérents, exclusions Git vérifiées, contrôle des nouveaux fichiers et bilan remis ; validation utilisateur en attente |
-| 1 — Compatibilité et dimensionnement | Étudier versions Spark/PySpark/Kafka/JVM/connecteurs, Hadoop, MongoDB, NLP, frontend et CI ; borner mémoire, disque et débit | Phase 0 validée | Matrice de compatibilité sourcée, versions proposées, topologie et budgets validés avant installation |
+| 0 — Initialisation | Créer l’ossature, les instructions, les conventions et la documentation | Dépôt local vide | Validée par l’utilisateur ; 21 fichiers audités, commités et poussés par ses soins, commit `236f44f` |
+| 1 — Compatibilité et dimensionnement | Étudier versions Spark/PySpark/Kafka/JVM/connecteurs, Hadoop, MongoDB, NLP, frontend et CI ; borner mémoire, disque et débit | Phase 0 validée | Validée sur les plans documentaire et architectural ; versions retenues comme références initiales, A quotidienne et B conditionnelle ; réserves techniques/sécurité maintenues, sans validation d’exécution |
 | 2 — Infrastructure minimale | Préparer Compose isolé, réseaux, persistance, contrôles de santé et profils ; documenter démarrage/arrêt | Phase 1 validée | Services nécessaires testés, budgets mesurés, absence de collision, aucune ressource existante affectée |
 | 3 — Collecte réelle et contrats | Étudier Jetstream, gouvernance et événements de suppression ; définir schéma et topics ; développer collecteur, limites et reprise | Phases 1–2 validées | Échantillon réel borné et privé, ingestion Kafka vérifiée, erreurs/reconnexion testées, aucun contenu personnel dans Git |
 | 4 — Stockage et Streaming | Valider schémas Parquet, zones HDFS, nettoyage, déduplication, événements tardifs et checkpoints | Phase 3 validée | Lecture/écriture réelles vérifiées, reprise testée, doublons et croissance disque contrôlés |
@@ -19,9 +19,17 @@ Seule la phase 0 est autorisée dans la mission actuelle. Chaque phase suivante 
 
 Les tests accompagnent chaque composant dès sa réalisation ; la phase 8 consolide leur exécution en CI. L’instrumentation minimale des ressources débute en phase 2 ; la supervision complète vient ensuite.
 
+## Livrables de la phase 1
+
+- [Matrice de compatibilité](compatibility-matrix.md) : versions exactes retenues comme références initiales, métadonnées d’artefacts et sources officielles ; réserves conservées.
+- [Dimensionnement](infrastructure-sizing.md) : mesures locales, limites du diagnostic, topologies A/B et budgets estimés.
+- [Réseau et stockage](network-and-storage.md) : ports, DNS, profils, volumes et rétentions proposés.
+
+Le diagnostic Docker a été complété sans démarrage de conteneur : mémoire, images, volumes, réseaux, occupation disque et ports déclarés des anciens TP sont relevés. Aucune collision du plan n’est constatée. Les topologies A/B sont retenues, mais les réserves sur la RAM hôte libre, la marge B, l’écart de compteurs Docker et la sécurité des dépendances restent ouvertes. Tout problème bloquant devra être traité avant le démarrage du composant concerné. Les budgets disque et le minimum du cache MongoDB ont été corrigés. Le rapport externe `SocialTrend_Phase1_Audit.txt`, dans le dossier Documents de l’utilisateur, conserve les résultats et les sept fichiers dans leur état au moment de l’audit ; il n’est pas régénéré pour cette mise à jour de statuts. Aucun test d’intégration ni installation n’a été réalisé ; la phase 2 reste non autorisée.
+
 ## Décisions ouvertes avant développement
 
-- Versions et artefacts réellement compatibles, notamment JVM et connecteurs Spark/Kafka/HDFS/MongoDB.
+- Tests d’intégration et qualification de sécurité des versions et artefacts retenus comme références initiales, notamment JVM et connecteurs Spark/Kafka/HDFS/MongoDB.
 - Modalités d’accès Jetstream, filtres, reprise et traitement des modifications/suppressions.
 - Fenêtres temporelles, déduplication, sémantique de reprise et cohérence des sorties.
 - Budget disque, rétention par zone et procédure d’expiration strictement limitée au projet.
