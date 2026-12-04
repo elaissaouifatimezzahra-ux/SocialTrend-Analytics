@@ -1,0 +1,144 @@
+name: socialtrend-a
+
+x-hdfs-common: &hdfs-common
+  image: socialtrend/hadoop:3.4.3-java11@sha256:5e02cbff1cb7b95544dc41d383566efa62754e59819bdf99184208e61c1001a2
+  pull_policy: never
+  profiles: [hdfs]
+  # Bootstrap drops privileges before starting PID 1 and the JVM.
+  user: "0:0"
+  entrypoint: [/bin/bash, /opt/socialtrend/start-hdfs.sh]
+  read_only: true
+  restart: "no"
+  cpus: 0.5
+  pids_limit: 128
+  cap_drop: [ALL]
+  cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+  security_opt: ["no-new-privileges:true"]
+  stop_grace_period: 45s
+  networks: [backend]
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,size=64m,uid=1000,gid=100,mode=0700
+    - /var/log/hadoop:rw,noexec,nosuid,size=16m,uid=1000,gid=100,mode=0700
+  logging:
+    driver: local
+    options:
+      max-size: 5m
+      max-file: "3"
+
+x-hdfs-environment: &hdfs-environment
+  HADOOP_CONF_DIR: /opt/hadoop/etc/hadoop
+  HADOOP_LOG_DIR: /var/log/hadoop
+  HADOOP_PID_DIR: /tmp/hadoop-pids
+  HADOOP_ROOT_LOGGER: INFO,console
+  HADOOP_OPTS: "-Djava.io.tmpdir=/tmp -XX:ErrorFile=/var/log/hadoop/hs_err_pid%p.log"
+  SOCIALTREND_CLUSTER_ID: CID-socialtrend-a-hdfs
+
+services:
+  namenode:
+    <<: *hdfs-common
+    hostname: namenode
+    command: [namenode]
+    mem_limit: 512m
+    memswap_limit: 512m
+    environment:
+      <<: *hdfs-environment
+      HADOOP_HEAPSIZE_MIN: "64"
+      HADOOP_HEAPSIZE_MAX: "256"
+      HDFS_NAMENODE_OPTS: "-XX:ActiveProcessorCount=1 -XX:+ExitOnOutOfMemoryError"
+    volumes:
+      - type: volume
+        source: hdfs-nn
+        target: /var/lib/hadoop-hdfs/name
+        volume:
+          nocopy: true
+      - ./hdfs/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hdfs/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./hdfs/config/log4j.properties:/opt/hadoop/etc/hadoop/log4j.properties:ro
+      - ./hdfs/scripts:/opt/socialtrend:ro
+    healthcheck:
+      test: [CMD, /bin/bash, /opt/socialtrend/healthcheck.sh, namenode]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+
+  datanode-1:
+    <<: *hdfs-common
+    hostname: datanode-1
+    command: [datanode]
+    mem_limit: 384m
+    memswap_limit: 384m
+    environment:
+      <<: *hdfs-environment
+      HADOOP_HEAPSIZE_MIN: "32"
+      HADOOP_HEAPSIZE_MAX: "192"
+      HDFS_DATANODE_OPTS: "-XX:ActiveProcessorCount=1 -XX:+ExitOnOutOfMemoryError"
+    depends_on:
+      namenode:
+        condition: service_healthy
+    volumes:
+      - type: volume
+        source: hdfs-dn1
+        target: /var/lib/hadoop-hdfs/data
+        volume:
+          nocopy: true
+      - ./hdfs/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hdfs/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./hdfs/config/log4j.properties:/opt/hadoop/etc/hadoop/log4j.properties:ro
+      - ./hdfs/scripts:/opt/socialtrend:ro
+    healthcheck:
+      test: [CMD, /bin/bash, /opt/socialtrend/healthcheck.sh, datanode]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+
+  hdfs-proxy:
+    image: nginx:1.30.8-alpine-slim@sha256:2ffee964b2052318d42de4243ea2a4eca5d2260049f872a95f115987e80cc81e
+    platform: linux/amd64
+    pull_policy: never
+    profiles: [admin]
+    user: "101:101"
+    entrypoint: [nginx]
+    command: [-c, /etc/nginx/nginx.conf, -g, "daemon off;"]
+    read_only: true
+    restart: "no"
+    cpus: 0.10
+    mem_limit: 64m
+    memswap_limit: 64m
+    pids_limit: 32
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_signal: SIGQUIT
+    stop_grace_period: 15s
+    networks: [backend, edge]
+    ports:
+      - "127.0.0.1:19870:8080"
+    volumes:
+      - ./hdfs/proxy/nginx.conf:/etc/nginx/nginx.conf:ro
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=8m,uid=101,gid=101,mode=0700
+    depends_on:
+      namenode:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, wget, -q, -T, "3", -O, /dev/null, "http://127.0.0.1:8080/dfshealth.html"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: local
+      options:
+        max-size: 1m
+        max-file: "2"
+
+networks:
+  backend:
+    internal: true
+  edge:
+    driver: bridge
+
+volumes:
+  hdfs-nn:
+  hdfs-dn1:

@@ -2,7 +2,7 @@
 
 ## Règle d’avancement
 
-La phase 0 est officiellement validée (commit `236f44f`). La phase 1 est validée sur les plans documentaire et architectural ; ses versions sont retenues comme références initiales, sous réserve des tests d’intégration et de la qualification de sécurité de chaque composant. La topologie A est retenue pour le développement quotidien ; B reste conditionnelle aux ressources disponibles. Les réserves ne sont pas levées et les problèmes bloquants devront être traités avant le démarrage du composant concerné. La phase 2 n’est pas autorisée. Chaque phase suivante demande une validation explicite de son périmètre avant son lancement. Aucun résultat d’exécution, calendrier ou niveau de performance n’est garanti par cette validation.
+La phase 0 est officiellement validée (commit `236f44f`). La phase 1 est validée sur les plans documentaire et architectural ; ses versions sont retenues comme références initiales, sous réserve des tests d’intégration et de la qualification de sécurité de chaque composant. La topologie A est retenue pour le développement quotidien ; B reste conditionnelle aux ressources disponibles. Les réserves ne sont pas levées et les problèmes bloquants devront être traités avant le démarrage du composant concerné. Dans la phase 2, **seule la mission 2.1 HDFS A est désormais autorisée** ; son démarrage reste conditionné au diagnostic et à la sécurité. Chaque autre tâche demande une validation explicite de son périmètre avant son lancement. Aucun résultat d’exécution, calendrier ou niveau de performance n’est garanti par la validation documentaire.
 
 | Phase | Tâches prévues | Dépendances | Critères de validation |
 | --- | --- | --- | --- |
@@ -19,13 +19,15 @@ La phase 0 est officiellement validée (commit `236f44f`). La phase 1 est valid�
 
 Les tests accompagnent chaque composant dès sa réalisation ; la phase 8 consolide leur exécution en CI. L’instrumentation minimale des ressources débute en phase 2 ; la supervision complète vient ensuite.
 
+**Avancement technique de la mission 2.1 au 4 décembre 2026 :** 18 critères HDFS A PASS, avec proxy d’administration optionnel, persistance, non-reformatage et arrêt gracieux vérifiés. Les preuves des 14 critères déjà acceptés sont conservées dans [le bilan HDFS](hdfs-setup.md). Cette réussite du sous-ensemble HDFS ne clôt pas toute la phase 2 et n’autorise aucune tâche suivante ; les réserves de sécurité et de ressources restent documentées.
+
 ## Livrables de la phase 1
 
 - [Matrice de compatibilité](compatibility-matrix.md) : versions exactes retenues comme références initiales, métadonnées d’artefacts et sources officielles ; réserves conservées.
 - [Dimensionnement](infrastructure-sizing.md) : mesures locales, limites du diagnostic, topologies A/B et budgets estimés.
 - [Réseau et stockage](network-and-storage.md) : ports, DNS, profils, volumes et rétentions proposés.
 
-Le diagnostic Docker a été complété sans démarrage de conteneur : mémoire, images, volumes, réseaux, occupation disque et ports déclarés des anciens TP sont relevés. Aucune collision du plan n’est constatée. Les topologies A/B sont retenues, mais les réserves sur la RAM hôte libre, la marge B, l’écart de compteurs Docker et la sécurité des dépendances restent ouvertes. Tout problème bloquant devra être traité avant le démarrage du composant concerné. Les budgets disque et le minimum du cache MongoDB ont été corrigés. Le rapport externe `SocialTrend_Phase1_Audit.txt`, dans le dossier Documents de l’utilisateur, conserve les résultats et les sept fichiers dans leur état au moment de l’audit ; il n’est pas régénéré pour cette mise à jour de statuts. Aucun test d’intégration ni installation n’a été réalisé ; la phase 2 reste non autorisée.
+Le diagnostic Docker de phase 1 a été complété sans démarrage de conteneur : mémoire, images, volumes, réseaux, occupation disque et ports déclarés des anciens TP sont relevés. Aucune collision du plan n’est constatée. Les topologies A/B sont retenues, mais les réserves techniques et de sécurité restent à traiter par composant. Les budgets disque et le minimum du cache MongoDB ont été corrigés. Le rapport externe `SocialTrend_Phase1_Audit.txt`, dans le dossier Documents de l’utilisateur, conserve les résultats et les sept fichiers dans leur état au moment de l’audit ; il n’est pas régénéré. Le diagnostic et les résultats propres à la mission 2.1 sont consignés séparément dans [hdfs-setup.md](hdfs-setup.md) ; les autres composants de phase 2 restent non autorisés.
 
 ## Décisions ouvertes avant développement
 

@@ -1,0 +1,7 @@
+# Only the pinned JDK archive and Dockerfile enter the build context.
+**
+!hdfs/
+!hdfs/Dockerfile
+!runtime/
+!runtime/jdk/
+!runtime/jdk/OpenJDK11U-jdk_x64_linux_hotspot_11.0.33.1_1.tar.gz

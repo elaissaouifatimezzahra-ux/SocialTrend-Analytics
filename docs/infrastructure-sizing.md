@@ -1,6 +1,8 @@
 # Dimensionnement de l’infrastructure — phase 1
 
-Étude du **30 novembre 2026**, diagnostic complété après ouverture de Docker Desktop. Les topologies A/B sont **acceptées en principe** par l’utilisateur ; leurs plafonds, seuils et budgets restent **Proposés**, sans validation d’exécution. Aucune ressource n’est créée. Voir [la matrice de compatibilité](compatibility-matrix.md) et [le plan réseau et stockage](network-and-storage.md).
+Étude historique du **30 novembre 2026**, diagnostic complété après ouverture de Docker Desktop. Les tableaux A/B ci-dessous conservent leurs estimations et réserves de phase 1 ; cette étude n’avait créé aucune ressource ni validé leur exécution complète. La réalisation HDFS autorisée est distinguée dans le complément ci-dessous. Voir [la matrice de compatibilité](compatibility-matrix.md) et [le plan réseau et stockage](network-and-storage.md).
+
+**Complément de phase 2, 4 décembre 2026 :** le seul sous-ensemble HDFS A est maintenant testé. Ses plafonds restent **896 Mio / 1 CPU** ; l’administration Nginx optionnelle ajoute **64 Mio / 0,10 CPU**, soit **960 Mio / 1,10 CPU**. Seuil Windows HDFS seul **1,875 Gio**, inchangé ; avec proxy **1,9375 Gio**, incluant la même marge de 1 Gio. Mesures réelles et budget du seul nouvel artefact image (300 Mio autorisés) dans [hdfs-setup.md](hdfs-setup.md), sans réévaluation des autres topologies ni promesse de simultanéité du pipeline complet. Les tableaux de phase 1 ci-dessous restent des estimations historiques.
 
 ## Diagnostic actualisé en lecture seule
 

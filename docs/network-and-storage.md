@@ -1,6 +1,6 @@
 # Réseau et stockage — phase 1
 
-Plan du **30 novembre 2026**, statut **Proposé**. Aucun réseau, volume, topic, répertoire de données ou fichier Compose n’est créé. Les noms et ports doivent être validés à nouveau avant toute implémentation. Voir [le dimensionnement](infrastructure-sizing.md) pour les limites et [la matrice](compatibility-matrix.md) pour les versions.
+Plan de phase 1 du **30 novembre 2026**, statut **Proposé hors périmètre HDFS autorisé**. Mise à jour ciblée du 4 décembre : HDFS A et son proxy admin sont implémentés et testés ; voir [les preuves et limites](hdfs-setup.md). Les inventaires historiques et les propositions des autres composants restent à revalider avant leur mise en œuvre. Voir [le dimensionnement](infrastructure-sizing.md) et [la matrice](compatibility-matrix.md).
 
 ## État des collisions observables
 
@@ -16,8 +16,8 @@ Les réseaux existants sont `bridge` (172.17.0.0/16), `tp-hadoop_default` (172.1
 
 - Noms de projet Compose distincts envisagés : **`socialtrend-a`** et **`socialtrend-b`**. Les deux topologies ne sont pas destinées à fonctionner simultanément ; elles partagent les ports hôte proposés. La séparation des volumes évite de convertir implicitement un HDFS à un DataNode en HDFS de démonstration.
 - Utiliser les noms de service DNS internes indiqués ci-dessous ; laisser Compose générer les noms de conteneurs, sans `container_name` global. Étiqueter les ressources avec le projet et la topologie.
-- Réseau logique **`backend`**, bridge privé de projet avec `internal: true` : Kafka, HDFS, Spark, MongoDB et API ; accès interservices et administration via les publications locales prévues. Ne pas y raccorder d’autres TP.
-- Réseau logique **`edge`**, bridge de projet avec sortie Internet : collecteur et frontend ; collecteur également connecté à `backend`. Pour le futur NLP, raccordement `edge` uniquement si un accès Hub autorisé est nécessaire ; préférer ensuite un cache local et le mode hors ligne.
+- Réseau logique **`backend`**, bridge avec `internal: true` : NameNode et DataNode A y sont exclusivement raccordés. Les autres services restent proposés. Docker ne publie pas directement les ports d’un conteneur exclusivement interne ; leurs futures voies d’administration devront être qualifiées sans ouvrir implicitement leurs sorties. Ne raccorder aucun autre TP.
+- Réseau logique **`edge`**, bridge avec sortie possible : le proxy HDFS autorisé est connecté à `edge` et `backend`, destination HTTP fixe `namenode:9870`. Aucune politique de sortie dédiée n’est ajoutée ; un proxy compromis peut initier d’autres connexions. Collecteur/frontend/NLP restent des propositions de phases futures.
 - Réseau logique **`observability`**, bridge privé avec `internal: true` : Prometheus et Grafana ; Prometheus aussi sur `backend` pour les métriques. Le futur frontend reste sur `edge` ; son proxy de développement, si utilisé, nécessitera un chemin explicite vers l’API. Le plan initial privilégie les appels navigateur vers l’API publiée localement.
 - Noms effectifs des réseaux : `<projet>_backend`, `<projet>_edge`, `<projet>_observability`. Aucun réseau externe existant et aucune adresse IP statique imposée. Laisser Docker choisir des sous-réseaux après contrôle de ses pools, réseaux existants et routes Windows/WSL/VPN ; ne pas inventer de CIDR supposé libre.
 - Les builds et résolutions de dépendances futurs sont distincts de l’exécution sur un réseau privé ; les connecteurs devront être intégrés à l’image, pas récupérés au démarrage de chaque worker isolé.
@@ -32,9 +32,10 @@ Toute publication proposée se lie à **`127.0.0.1`** uniquement. Les lignes « 
 | `kafka` | 9093 | Aucun | Controller KRaft uniquement, A/B |
 | `kafka` | 9094 | 19092, option | Listener externe pour outils locaux ; annonce `localhost:19092` |
 | `namenode` | 9000 | Aucun | RPC HDFS ; `hdfs://namenode:9000`, A/B |
-| `namenode` | 9870 | 19870 | Interface d’administration HDFS, A/B |
+| `namenode` | 9870 | Aucun | Administration interne ; aucun port publié directement en A |
+| `hdfs-proxy` | 8080 | 19870, profil `admin` | Seul relais local vers `namenode:9870`, A testé ; toute adaptation B reste future |
 | `datanode-1` | 9866 / 9867 | Aucun | Transfert de blocs / IPC HDFS |
-| `datanode-1` | 9864 | 19864, option | Interface DataNode A/B |
+| `datanode-1` | 9864 | Aucun dans HDFS A | Proposition 19864 de phase 1 non activée ; interface DataNode interne |
 | `datanode-2` | 9866 / 9867 | Aucun | Transfert / IPC, B seulement |
 | `datanode-2` | 9864 | 19865, option | Interface second DataNode, B |
 | `spark-master` | 7077 | Aucun | RPC Standalone, B |
@@ -87,17 +88,18 @@ Un arrêt futur du projet devra préserver les volumes. Le formatage du NameNode
 
 ## Profils Compose envisagés
 
-Plan conceptuel, **sans fichier YAML exécutable**. Les profils activent des groupes, ils ne garantissent ni l’exclusion mutuelle ni une dépendance déjà saine. La future configuration devra inclure les dépendances nécessaires, leurs contrôles de santé et un refus explicite des combinaisons A+B.
+HDFS A dispose désormais de son [Compose exécutable](../infrastructure/compose.yaml) ; les autres scénarios restent conceptuels. Les profils activent des groupes, sans garantir exclusion mutuelle ou santé. Vérifier les dépendances et le modèle rendu avant toute extension.
 
 | Profil/scénario | Services à activer ensemble | Contraintes |
 | --- | --- | --- |
+| `hdfs` | NameNode et dn1 | Implémenté/testé ; 896 Mio de plafonds, seuil Windows 1,875 Gio |
 | `daily` | NameNode, dn1, Kafka, MongoDB, Spark local, collecteur | Projet `socialtrend-a`, 6 conteneurs ; pas de services sans profil démarrant tout par défaut |
 | `demo` | NameNode, dn1, dn2, Kafka, MongoDB, master, deux workers, driver, collecteur | Projet `socialtrend-b`, 10 conteneurs ; incompatible avec `daily` sur les mêmes ports |
 | `ui` | MongoDB, API, frontend | Seul ou ajouté à A après budget ; pas à B dans le plan actuel |
 | `observability` | Prometheus, Grafana | Seul ou avec scénario admissible ; aucune collecte automatique de métriques des anciens TP |
 | `nlp` | NameNode + dn1 du projet A, MongoDB, job NLP | Après arrêt contrôlé de la collecte/du Spark du seul projet, si ce périmètre est autorisé ; pas de changement de réplication de B implicite |
 | `batch` | HDFS et MongoDB du scénario choisi + Spark local A ou master/workers/driver B | Remplace la requête Streaming ; réutilise les services Spark prévus, pas un conteneur permanent supplémentaire |
-| `admin` | Publications locales optionnelles activées par une future variante de configuration | Un profil seul ne modifie pas la liste de ports d’un service existant ; mécanisme exact à choisir en phase 2 |
+| `admin` avec `hdfs` | Proxy Nginx optionnel | Implémenté/testé ; +64 Mio et +0,10 CPU, total 960 Mio et seuil Windows 1,9375 Gio ; seul port local 19870 |
 
 Scénario présentation complet : `ui` + `observability`, soit 5 conteneurs et 1,875 Gio de plafonds. Les noms de profils ne doivent pas masquer des démarrages implicites : un service explicitement ciblé peut être activé même avec profil, et les profils de ses dépendances ne sont pas automatiquement tous activés. Vérifier le modèle rendu par Compose avant tout futur démarrage.
 

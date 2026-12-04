@@ -4,7 +4,7 @@ Projet académique d’ingénierie Big Data pour analyser les tendances des rés
 
 ## État du projet
 
-**Phase 0 validée**, commit `236f44f`. La **phase 1 de compatibilité et dimensionnement est validée sur les plans documentaire et architectural**. Les versions étudiées sont retenues comme références initiales, sous réserve des tests d’intégration et de la qualification de sécurité de chaque composant. Toutes les réserves identifiées restent ouvertes ; les problèmes bloquants devront être traités avant le démarrage du composant concerné. Aucun collecteur, pipeline, modèle, service API, dashboard ou environnement Docker n’est implémenté ni testé. Aucun démarrage n’est disponible à ce stade.
+**Phase 0 validée**, commit `236f44f`. La **phase 1 est validée sur les plans documentaire et architectural** ; ses réserves restent à traiter par composant. Le **4 décembre 2026, les 18 critères techniques de la mission 2.1 HDFS A sont PASS** : persistance et absence de reformatage vérifiées, JVM arrêtées proprement et reprises, interface disponible sur [localhost:19870](http://localhost:19870) via le proxy Nginx optionnel. Les trois services sont healthy au dernier contrôle ; les démons restent sur le réseau interne. Seuils conservés : **1,875 Gio pour HDFS seul, 1,9375 Gio avec administration**. L’image Hadoop et les volumes sont conservés. Les réserves OS/JAR, les alertes de paquets du proxy et l’incident Docker intermédiaire sont explicités dans [les résultats et limites](docs/hdfs-setup.md). Aucune autre tâche n’est commencée ; collecte, pipelines, modèles, API et dashboard restent non implémentés.
 
 ## Objectifs
 
@@ -66,7 +66,7 @@ Le développement privilégiera un débit borné, des rétentions limitées et d
 | Chemin | Responsabilité |
 | --- | --- |
 | `docs/` | Architecture, roadmap, décisions et gouvernance |
-| `infrastructure/` | Futurs fichiers Docker Compose et configurations de services |
+| `infrastructure/` | Configuration Docker Compose HDFS A et futurs composants autorisés |
 | `services/collector/` | Collecte Bluesky Jetstream et publication Kafka |
 | `services/stream-processing/` | Traitements Spark Structured Streaming |
 | `services/batch-processing/` | Traitements Spark Batch et reporting |
@@ -91,4 +91,4 @@ Le développement privilégiera un débit borné, des rétentions limitées et d
 
 `.env.example` contient uniquement des exemples fictifs, sans effet tant qu’aucun composant ne les lit. Ne jamais y placer de vrais identifiants. Les fichiers `.env` locaux sont ignorés par Git ; cette protection ne remplace pas une vérification avant publication.
 
-Travailler tâche par tâche. La validation documentaire et architecturale de la phase 1 n’autorise pas l’implémentation : attendre une autorisation explicite de la phase 2. Aucun commit ni push automatique.
+Travailler tâche par tâche. Seule la mission 2.1 HDFS A est autorisée dans la phase 2 ; traiter ses blocages avant démarrage et attendre validation avant toute autre tâche. Aucun commit ni push automatique.
