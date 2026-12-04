@@ -1,6 +1,6 @@
 # Réseau et stockage — phase 1
 
-Plan de phase 1 du **30 novembre 2026**, statut **Proposé hors périmètre HDFS autorisé**. Mise à jour ciblée du 4 décembre : HDFS A et son proxy admin sont implémentés et testés ; voir [les preuves et limites](hdfs-setup.md). Les inventaires historiques et les propositions des autres composants restent à revalider avant leur mise en œuvre. Voir [le dimensionnement](infrastructure-sizing.md) et [la matrice](compatibility-matrix.md).
+Plan de phase 1 du **30 novembre 2026**, statut **Proposé hors périmètres HDFS et Kafka A réalisés**. Mise à jour ciblée du 4 décembre : HDFS A et son proxy admin sont implémentés et testés ; voir [les preuves et limites](hdfs-setup.md). Kafka A est désormais testé sur backend interne, listeners INTERNAL 9092 et CONTROLLER 9093 sans publication Windows, volume `socialtrend-a_kafka-data` ; [preuves, rétention réellement appliquée et limites](kafka-setup.md). Les inventaires historiques et les propositions des autres composants restent à revalider avant leur mise en œuvre. Voir [le dimensionnement](infrastructure-sizing.md) et [la matrice](compatibility-matrix.md).
 
 ## État des collisions observables
 
@@ -88,7 +88,7 @@ Un arrêt futur du projet devra préserver les volumes. Le formatage du NameNode
 
 ## Profils Compose envisagés
 
-HDFS A dispose désormais de son [Compose exécutable](../infrastructure/compose.yaml) ; les autres scénarios restent conceptuels. Les profils activent des groupes, sans garantir exclusion mutuelle ou santé. Vérifier les dépendances et le modèle rendu avant toute extension.
+HDFS A et Kafka A disposent désormais de leur [Compose exécutable](../infrastructure/compose.yaml), profils `hdfs`, `admin` et `kafka` ; les autres scénarios restent conceptuels. Les profils activent des groupes, sans garantir exclusion mutuelle ou santé. Vérifier les dépendances et le modèle rendu avant toute extension. Les rétentions présentées plus bas sont l’étude historique de phase 1 ; les valeurs appliquées à Kafka et leurs limites sont consignées dans [le guide d’exécution](kafka-setup.md).
 
 | Profil/scénario | Services à activer ensemble | Contraintes |
 | --- | --- | --- |

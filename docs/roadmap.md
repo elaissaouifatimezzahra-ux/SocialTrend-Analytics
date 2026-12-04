@@ -2,7 +2,7 @@
 
 ## Règle d’avancement
 
-La phase 0 est officiellement validée (commit `236f44f`). La phase 1 est validée sur les plans documentaire et architectural ; ses versions sont retenues comme références initiales, sous réserve des tests d’intégration et de la qualification de sécurité de chaque composant. La topologie A est retenue pour le développement quotidien ; B reste conditionnelle aux ressources disponibles. Les réserves ne sont pas levées et les problèmes bloquants devront être traités avant le démarrage du composant concerné. Dans la phase 2, **seule la mission 2.1 HDFS A est désormais autorisée** ; son démarrage reste conditionné au diagnostic et à la sécurité. Chaque autre tâche demande une validation explicite de son périmètre avant son lancement. Aucun résultat d’exécution, calendrier ou niveau de performance n’est garanti par la validation documentaire.
+La phase 0 est officiellement validée (commit `236f44f`). La phase 1 est validée sur les plans documentaire et architectural ; ses versions sont retenues comme références initiales, sous réserve des tests d’intégration et de la qualification de sécurité de chaque composant. La topologie A est retenue pour le développement quotidien ; B reste conditionnelle aux ressources disponibles. Les réserves ne sont pas levées et les problèmes bloquants devront être traités avant le démarrage du composant concerné. Dans la phase 2, **les missions 2.1 HDFS A et 2.2 Kafka A sont explicitement autorisées et testées localement** ; tout démarrage reste conditionné au diagnostic et à la sécurité. Chaque autre tâche demande une validation explicite de son périmètre avant son lancement. Aucun résultat d’exécution, calendrier ou niveau de performance n’est garanti par la validation documentaire.
 
 | Phase | Tâches prévues | Dépendances | Critères de validation |
 | --- | --- | --- | --- |
@@ -21,13 +21,15 @@ Les tests accompagnent chaque composant dès sa réalisation ; la phase 8 consol
 
 **Avancement technique de la mission 2.1 au 4 décembre 2026 :** 18 critères HDFS A PASS, avec proxy d’administration optionnel, persistance, non-reformatage et arrêt gracieux vérifiés. Les preuves des 14 critères déjà acceptés sont conservées dans [le bilan HDFS](hdfs-setup.md). Cette réussite du sous-ensemble HDFS ne clôt pas toute la phase 2 et n’autorise aucune tâche suivante ; les réserves de sécurité et de ressources restent documentées.
 
+**Avancement technique de la mission 2.2, même date :** [22 critères Kafka PASS](kafka-setup.md), 10 tests locaux et 7 méthodes d’intégration PASS après corrections et reprises ciblées. Quorum, topic, production/consommation, offsets et persistance sont vérifiés, HDFS préservé. Les réserves JVM/OS et la faible marge physique restent explicites. Arrêt du travail après ce bilan ; tâche 2.3 non commencée, en attente d’autorisation.
+
 ## Livrables de la phase 1
 
 - [Matrice de compatibilité](compatibility-matrix.md) : versions exactes retenues comme références initiales, métadonnées d’artefacts et sources officielles ; réserves conservées.
 - [Dimensionnement](infrastructure-sizing.md) : mesures locales, limites du diagnostic, topologies A/B et budgets estimés.
 - [Réseau et stockage](network-and-storage.md) : ports, DNS, profils, volumes et rétentions proposés.
 
-Le diagnostic Docker de phase 1 a été complété sans démarrage de conteneur : mémoire, images, volumes, réseaux, occupation disque et ports déclarés des anciens TP sont relevés. Aucune collision du plan n’est constatée. Les topologies A/B sont retenues, mais les réserves techniques et de sécurité restent à traiter par composant. Les budgets disque et le minimum du cache MongoDB ont été corrigés. Le rapport externe `SocialTrend_Phase1_Audit.txt`, dans le dossier Documents de l’utilisateur, conserve les résultats et les sept fichiers dans leur état au moment de l’audit ; il n’est pas régénéré. Le diagnostic et les résultats propres à la mission 2.1 sont consignés séparément dans [hdfs-setup.md](hdfs-setup.md) ; les autres composants de phase 2 restent non autorisés.
+Le diagnostic Docker de phase 1 a été complété sans démarrage de conteneur : mémoire, images, volumes, réseaux, occupation disque et ports déclarés des anciens TP sont relevés. Aucune collision du plan n’est constatée. Les topologies A/B sont retenues, mais les réserves techniques et de sécurité restent à traiter par composant. Les budgets disque et le minimum du cache MongoDB ont été corrigés. Le rapport externe `SocialTrend_Phase1_Audit.txt`, dans le dossier Documents de l’utilisateur, conserve les résultats et les sept fichiers dans leur état au moment de l’audit ; il n’est pas régénéré. Les diagnostics et résultats propres aux missions 2.1 et 2.2 sont consignés séparément dans [hdfs-setup.md](hdfs-setup.md) et [kafka-setup.md](kafka-setup.md) ; les autres composants de phase 2 restent non autorisés.
 
 ## Décisions ouvertes avant développement
 

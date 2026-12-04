@@ -4,6 +4,8 @@
 
 ## Conclusion et niveau de preuve
 
+**Complément d’exécution du 4 décembre 2026, tâche 2.2 :** le broker officiel Kafka 4.3.2 amd64 au digest ci-dessous est exécuté et testé. Son runtime effectif est **Temurin 21.0.12.1+1**, antérieur à la référence **21.0.13.1+2**, conservée sans changement. Cet écart, les mitigations et les réserves non résolues sont qualifiés dans [kafka-setup.md](kafka-setup.md). Les tableaux et inventaires de phase 1 restent historiques ; aucune validation du futur client Spark n’en découle.
+
 Proposer Spark/PySpark **3.5.10**, Scala **2.12.18**, Kafka **4.3.2 en KRaft**, le connecteur MongoDB **10.7.0**, HDFS **3.4.3** et MongoDB **8.0.38**. Spark 3.5 est retenu pour correspondre à la plage annoncée par le connecteur MongoDB 10.x ; adopter Spark 4.x demanderait une autre étude du connecteur. Ce choix ne change aucune technologie validée.
 
 Dans les tableaux, « vérifié » signifie **déclaration officielle ou existence de métadonnées d’artefact vérifiée**, jamais fonctionnement local prouvé. Un fichier POM présent et un JAR répondant en HTTP 200 ne prouvent pas son chargement, son intégrité ou son innocuité. Les tests restent à réaliser en phase d’implémentation autorisée.

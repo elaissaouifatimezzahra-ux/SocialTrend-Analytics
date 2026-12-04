@@ -133,6 +133,52 @@ services:
         max-size: 1m
         max-file: "2"
 
+  kafka:
+    image: apache/kafka:4.3.2@sha256:8f325fc00143fed78eabe00b033a86747078bb06edc21345d06651f77ae44f30
+    platform: linux/amd64
+    pull_policy: never
+    profiles: [kafka]
+    hostname: kafka
+    user: "1000:1000"
+    entrypoint: [/bin/bash, /opt/socialtrend-kafka/start-kafka.sh]
+    read_only: true
+    restart: "no"
+    cpus: 1.0
+    mem_limit: 768m
+    memswap_limit: 768m
+    pids_limit: 192
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 60s
+    networks: [backend]
+    environment:
+      KAFKA_HEAP_OPTS: "-Xms128m -Xmx384m"
+      KAFKA_OPTS: "-Djava.io.tmpdir=/tmp -XX:ErrorFile=/tmp/hs_err_pid%p.log -XX:ActiveProcessorCount=1 -XX:-UseBASE64Intrinsics"
+      KAFKA_JVM_PERFORMANCE_OPTS: "-XX:+UseG1GC -XX:MaxGCPauseMillis=200 -XX:MaxDirectMemorySize=128m -XX:+ExitOnOutOfMemoryError"
+      KAFKA_LOG4J_OPTS: "-Dlog4j2.configurationFile=file:/opt/socialtrend-kafka/log4j2.properties"
+      KAFKA_GC_LOG_OPTS: "-Xlog:gc=warning:stderr:time"
+      LOG_DIR: /tmp/kafka-logs
+    volumes:
+      # Copy image ownership (appuser) on first use; do not use nocopy here.
+      - kafka-data:/var/lib/kafka/data
+      - ./kafka:/opt/socialtrend-kafka:ro
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m,uid=1000,gid=1000,mode=0700
+      # Override unused image VOLUMEs to avoid anonymous persistent volumes.
+      - /etc/kafka/secrets:rw,noexec,nosuid,size=1m,uid=1000,gid=1000,mode=0700
+      - /mnt/shared/config:rw,noexec,nosuid,size=1m,uid=1000,gid=1000,mode=0700
+    healthcheck:
+      test: [CMD, /bin/bash, /opt/socialtrend-kafka/healthcheck.sh]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+      start_period: 120s
+    logging:
+      driver: local
+      options:
+        max-size: 5m
+        max-file: "3"
+
 networks:
   backend:
     internal: true
@@ -142,3 +188,4 @@ networks:
 volumes:
   hdfs-nn:
   hdfs-dn1:
+  kafka-data:

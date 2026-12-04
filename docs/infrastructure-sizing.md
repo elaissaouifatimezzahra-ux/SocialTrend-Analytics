@@ -6,6 +6,8 @@
 
 ## Diagnostic actualisé en lecture seule
 
+**Complément de tâche 2.2, 4 décembre :** Kafka A est testé avec son plafond proposé **768 Mio / 1 CPU**, heap 384 Mio. Les seuils de RAM Windows libre sont **1,75 Gio Kafka seul**, **2,625 Gio avec HDFS**, **2,6875 Gio avec HDFS et proxy**, chacun incluant la marge de 1 Gio. Les seuils HDFS précédents sont inchangés. [Mesures réelles, fluctuations mémoire et limites](kafka-setup.md) distinguent Docker, heap et WSL ; cette validation locale n’étend pas le budget aux autres composants.
+
 Relevés complétés vers **21 h 28–21 h 30, Africa/Casablanca (20 h 28–20 h 30 UTC)**. Ils remplacent le diagnostic initial de 21 h 08 où Docker était inaccessible. Les valeurs libres sont instantanées, pas une réservation. Aucun conteneur ni distribution WSL n’a été démarré ou arrêté par l’audit. La lecture Linux a été effectuée dans `docker-desktop` seulement après confirmation de son état actif.
 
 | Élément | Résultat observé | Interprétation |

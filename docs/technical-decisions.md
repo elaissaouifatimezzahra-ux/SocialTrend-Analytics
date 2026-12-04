@@ -35,6 +35,10 @@ La phase 1 est validée sur les plans documentaire et architectural. Cette valid
 
 ## Processus de modification
 
+**TD-023 — Réalisé et testé localement, tâche 2.2 autorisée :** Kafka 4.3.2 officiel amd64 épinglé, broker/controller KRaft combiné, profil `kafka`, réseau backend interne existant, zéro port hôte, volume dédié avec initialisation protégée. Topic `socialtrend.raw.posts`, deux partitions/RF1 ; rétention et borne décompressée explicitement appliquées. [22 critères, preuves et procédures](kafka-setup.md), sans modification des services HDFS ni des TP. Aucune autorisation implicite de tâche 2.3.
+
+**TD-024 — Écart observé et réserves maintenues :** l’image officielle Kafka au digest retenu embarque Temurin **21.0.12.1+1**, pas la référence initiale **21.0.13.1+2**, qui reste inchangée. Essais locaux de confiance avec isolation et mitigation Base64 effective ; correctifs CPU JVM/Alpine non intégralement embarqués, audit JAR non exhaustif, aucune qualification pour exposition/entrée non fiable. Pas de construction personnalisée autorisée. Requalifier et résoudre les problèmes bloquants avant extension de l’usage. Seuils Kafka/HDFS et état mesuré dans le guide ; ne pas abaisser les seuils existants.
+
 Avant une décision supplémentaire, consulter les fichiers existants et les contraintes de la phase autorisée. Documenter le contexte, les options, la justification, les risques, les preuves de compatibilité et la validation obtenue. Ne pas installer, démarrer ou remplacer une technologie au seul motif qu’elle apparaît dans une proposition.
 
 Les valeurs de `.env.example` restent celles de l’initialisation et sont indicatives ; les nouvelles propositions de ports/débit n’y sont pas appliquées pendant l’étude. Les digests distants ont été reconfirmés sans téléchargement et les images locales inspectées : Hadoop porte Java 11.0.28+6 ; `mongo:8` désigne 8.3.17, pas le pin 8.0.38 proposé. Aucune ressource existante n’a été modifiée. L’autorisation partielle de phase 2 est précisée en TD-019 ; tous les autres composants nécessitent une autorisation explicite.
