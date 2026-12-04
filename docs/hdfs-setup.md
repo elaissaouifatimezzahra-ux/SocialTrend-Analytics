@@ -22,9 +22,67 @@ hdfs-proxy:8080 — réseau edge (passerelle et sortie possibles)
 - `socialtrend-a_backend` reste `internal: true`. NameNode et DataNode y sont **exclusivement** raccordés ; aucun de leurs ports n’est publié.
 - Seul `hdfs-proxy`, connecté à `backend` et `edge`, publie **127.0.0.1:19870 → 8080**. Le mécanisme suit la [recommandation du mainteneur Docker](https://github.com/moby/moby/discussions/53256).
 - Le profil **`admin` est optionnel** ; l’exécution HDFS sans administration utilise seulement `hdfs`. Pour le proxy, activer explicitement **les deux profils**.
-- Destination HTTP fixe `http://namenode:9870`, sans variable fournie par le client. GET/HEAD seuls ; POST et CONNECT refusés. Les chemins `fsck`, `logLevel`, `shutdown` et `webhdfs` sont refusés, certains pouvant modifier l’état même via GET. Ces filtres ne remplacent pas l’autorisation HDFS.
+- Destination HTTP fixe `http://namenode:9870`, sans hôte fourni par le client. GET/HEAD seuls ; POST et CONNECT refusés. Les chemins `fsck`, `logLevel` et `shutdown` restent refusés. Depuis la correction ciblée du 4 décembre, WebHDFS n’autorise que les listings strictement définis ci-dessous ; toutes les autres opérations restent refusées. Ces filtres ne remplacent pas l’autorisation HDFS.
 - Le proxy possède une route de sortie sur `edge`. La configuration ne relaie pas de destination arbitraire, mais **aucun pare-feu de sortie dédié n’est configuré**. Un proxy compromis pourrait initier des connexions sortantes ou accéder aux ports internes du backend. Le raccordement double réseau ne rend pas cette frontière hermétique.
-- Pas de publication RPC, DataNode, socket Docker ou interface sur le LAN. Les liens DataNode internes peuvent rester inaccessibles au navigateur Windows ; WebHDFS et les transferts via navigateur ne sont pas activés.
+- Pas de publication RPC, DataNode, socket Docker ou interface sur le LAN. Les liens DataNode internes peuvent rester inaccessibles au navigateur Windows ; les transferts de fichiers via navigateur sont refusés, même si la consultation des métadonnées est maintenant autorisée.
+
+## Correction ciblée : consultation visuelle des répertoires
+
+Le **4 décembre 2026**, correction du refus dans **Utilities → Browse the file system**, sans reprendre la validation HDFS ni modifier Kafka. Accès direct conseillé : [explorateur SocialTrend](http://localhost:19870/explorer.html#/socialtrend). Actualiser la page après le rechargement de Nginx.
+
+### Diagnostic précis
+
+| Vérification effectuée avant correction | Réponse réelle | Conclusion |
+| --- | --- | --- |
+| Windows, `/webhdfs/v1/?op=LISTSTATUS` via 19870 | **403**, page HTML signée `nginx` | Refus immédiat par la règle Nginx bloquant tout `/webhdfs` ; ce n’est pas un diagnostic de permissions HDFS |
+| Accès HTTP interne direct au NameNode, listing `/` sans identité | **200**, racine contenant `socialtrend` | WebHDFS répond réellement sur le NameNode |
+| Accès interne, listing `/socialtrend` avec `user.name=dr.who` | **403 JSON**, `AccessControlException`, accès `READ_EXECUTE` refusé | Les permissions 750 sont appliquées ; l’utilisateur anonyme ne possède pas les droits du propriétaire |
+| Même listing interne avec identité `hadoop` | **200 JSON**, cinq répertoires enfants | Pas d’erreur de namespace ni de service WebHDFS ; les modes 750/700 sont cohérents avec l’accès propriétaire |
+
+**Réserve de configuration identifiée :** la propriété historique `dfs.webhdfs.enabled=false` reste présente dans le XML, mais ne désactive pas l’endpoint observé dans Hadoop 3.4.3. La source exacte de `NameNodeHttpServer.start()` appelle `initWebHdfs()` sans ce contrôle. Ne pas utiliser cette propriété comme preuve de désactivation ni comme protection. Aucun XML ou démon Hadoop n’a été modifié pour cette correction ; les règles du proxy constituent la restriction HTTP publiée. Les accès directs au backend restent soumis aux limites de l’authentification simple déjà documentées.
+
+### Solution appliquée : délégation de listing bornée au proxy
+
+Seul `infrastructure/hdfs/proxy/nginx.conf` change côté exécution :
+
+- Une liste blanche compare **l’URI originale complète** (`$request_uri`), avec chemin et chaîne de requête, et non un seul paramètre `op` susceptible d’être dupliqué.
+- Seuls **GET/HEAD** avec exactement **`?op=LISTSTATUS`** sont relayés. La racine `/` utilise l’identité anonyme fixe **`dr.who`** ; les **13 répertoires SocialTrend existants** utilisent l’identité fixe **`hadoop`** : `/socialtrend`, ses trois parents bronze/silver/gold et les neuf feuilles déjà décrites dans ce document. Une barre finale est acceptée ; aucun autre descendant n’est autorisé automatiquement.
+- Cette identité est une **délégation serveur limitée aux métadonnées**, pas une connexion du navigateur sous `hadoop`. Aucun choix d’utilisateur n’est accepté du client : `user.name`, `doas`, `delegation`, paramètres supplémentaires ou dupliqués sont refusés. Les en-têtes entrants, notamment cookies Hadoop et Authorization, ne sont pas transmis sur cette route. Les réponses n’émettent aucun cookie Hadoop vers le navigateur et portent `Cache-Control: no-store`.
+- L’upstream nommé contient exclusivement **`namenode:9870`**. La variable ne peut contenir que l’URI produite par la liste blanche ; elle ne choisit jamais un hôte. Aucun nouveau service, port, image ou montage.
+- **OPEN**, téléchargement, aperçu, détails de blocs, GETFILESTATUS, changement de propriétaire/permissions, création, renommage et suppression restent interdits. Les requêtes non canoniques, chemins encodés ou traversées `..` sont refusés. Les liens de fichiers de l’explorateur natif et ses boutons d’édition peuvent encore être visibles, mais leurs opérations renvoient **403** ; cette correction autorise la navigation des répertoires et leur listing uniquement.
+
+Les permissions **hadoop:users, 750 et 700 sont inchangées**, sans chmod ni ACL. Les métadonnées des répertoires 700 deviennent volontairement consultables par les utilisateurs pouvant ouvrir cette administration locale ; le contenu des fichiers ne l’est pas. Cette délégation n’authentifie pas individuellement les utilisateurs Windows. Conserver **127.0.0.1 uniquement** ; ne pas publier cette passerelle sur le LAN ou l’utiliser comme remplacement de Kerberos. Tout nouveau chemin autorisé devra faire l’objet d’une extension explicite et testée de la liste blanche.
+
+### Application et résultats vérifiés
+
+```powershell
+docker exec socialtrend-a-hdfs-proxy-1 nginx -t
+docker exec socialtrend-a-hdfs-proxy-1 nginx -s reload
+$env:SOCIALTREND_HDFS_ADMIN_TESTS='1'
+python -m unittest discover -s tests/infrastructure -p test_hdfs_admin_proxy.py -v
+```
+
+Le rechargement à **16:48:40 UTC (17:48:40 Casablanca)** remplace gracieusement le worker dans le conteneur existant. **Aucun arrêt, démarrage ou redémarrage de conteneur** : les IDs et `StartedAt` des quatre services restent identiques avant/après, Kafka inclus. Aucun build Hadoop, image téléchargée, montage/volume reconfiguré ou commande d’écriture HDFS. Le réseau et le seul binding **127.0.0.1:19870** sont inchangés.
+
+Les seuils précédents de démarrage sont conservés. La RAM Windows libre initiale était **1,561 Gio**, insuffisante pour un redémarrage du scénario combiné : aucun redémarrage n’a été tenté. Il s’agit uniquement d’un rechargement Nginx sous son plafond existant **64 Mio / 0,10 CPU**, pas d’un démarrage sous un seuil abaissé. Mesure pendant les contrôles : proxy **10,66 Mio / 64 Mio**, compteur cgroup `memory.peak` **22 511 616 octets ≈ 21,47 Mio** depuis le démarrage du conteneur, sans attribuer toute cette pointe au seul reload. Un relevé ultérieur Windows donne **2,122 Gio** libres. Les quatre services sont healthy.
+
+| Contrôle ciblé | Résultat |
+| --- | --- |
+| Syntaxe Nginx et reload | **PASS** |
+| `/explorer.html` et JavaScript natif | **200**, assets disponibles, appels LISTSTATUS conformes à la route autorisée |
+| Racine et 13 répertoires SocialTrend, dont checkpoints/rejected 700 | **200**, navigation HTTP vérifiée, propriétaires/groupes et modes attendus conservés |
+| HEAD du listing | **200**, corps vide |
+| Cookie et identité client imposés | Ignorés ; listing autorisé avec identité fixe, aucun `Set-Cookie` retourné |
+| Méthodes d’écriture, opérations hors liste, usurpation par paramètres | **403** |
+| Lecture du fichier technique via OPEN | **403**, aucun transfert DataNode |
+| Traversée, encodage, paramètres dupliqués et chemins non approuvés | **403** |
+| Page d’administration, JMX actif, refus logLevel/POST/CONNECT, ports et identités | Non-régression HTTP vérifiée par la même suite |
+
+**17/17 tests d’intégration HTTP PASS**, en **125,188 s** : les neuf contrôles de non-régression du proxy et huit nouveaux tests avec sous-cas de navigation/sécurité. Les tests sont non destructifs : ils n’envoient jamais une combinaison méthode/opération pouvant supprimer ou modifier un répertoire existant si le filtre régressait. Les résultats HTTP réels sont vérifiés depuis Windows ; aucune donnée métier n’est créée. Les anciens tests de stockage, redémarrage et les tests Kafka ne sont pas rejoués, car ces composants ne sont pas modifiés. Les logs conservent un avertissement de double en-tête `Date` reçu du NameNode et ignoré par Nginx, sans échec HTTP ni OOM ; aucune modification supplémentaire pour cet avertissement.
+
+**Limite de vérification graphique :** les assistants de navigateur et de contrôle Windows ont échoué à démarrer (`os error 3`, chemin du helper introuvable). Aucun téléchargement ou installation pour les remplacer. Le rendu graphique et les clics dans un navigateur ne sont donc **pas déclarés vérifiés** ; les assets natifs, toutes les requêtes de navigation et les refus de sécurité ont été exécutés et contrôlés. L’explorateur natif peut utiliser cette restriction pour la navigation seule ; ses fonctions de lecture de fichiers et d’édition restent volontairement indisponibles.
+
+Sources consultées : [WebHDFS 3.4.3 et authentification](https://hadoop.apache.org/docs/r3.4.3/hadoop-project-dist/hadoop-hdfs/WebHDFS.html), [appels de l’explorateur natif](https://github.com/apache/hadoop/blob/rel/release-3.4.3/hadoop-hdfs-project/hadoop-hdfs/src/main/webapps/hdfs/explorer.js), [initialisation WebHDFS du NameNode](https://github.com/apache/hadoop/blob/rel/release-3.4.3/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/NameNodeHttpServer.java), [map Nginx](https://nginx.org/en/docs/http/ngx_http_map_module.html), [filtrage des en-têtes proxy](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_pass_request_headers), [rechargement gracieux Nginx](https://nginx.org/en/docs/control.html).
 
 ## Images et permissions
 
