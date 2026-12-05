@@ -247,6 +247,81 @@ services:
         max-size: 1m
         max-file: "2"
 
+  mongodb:
+    image: mongo:8.0.38@sha256:872223afd9b2ea8688ed47dad8abbc1eef89d8f2ef4c4a1bebfb448f09420ae2
+    platform: linux/amd64
+    pull_policy: never
+    profiles: [mongodb]
+    hostname: mongodb
+    user: "999:999"
+    entrypoint: [/bin/bash, /opt/socialtrend-mongodb/start.sh]
+    read_only: true
+    restart: "no"
+    cpus: 0.5
+    mem_limit: 640m
+    memswap_limit: 640m
+    pids_limit: 128
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 60s
+    networks: [backend]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: socialtrend_admin
+      MONGO_INITDB_ROOT_PASSWORD_FILE: /run/secrets/mongodb_admin_password
+      MONGO_INITDB_DATABASE: socialtrend_db
+      MONGOSH_DISABLE_TELEMETRY: "1"
+      DO_NOT_TRACK: "1"
+      HOME: /tmp
+    secrets: [mongodb_admin_password, mongodb_writer_password, mongodb_reader_password]
+    volumes:
+      - mongo-data:/data/db
+      - ./mongodb:/opt/socialtrend-mongodb:ro
+      - ./mongodb/init.js:/docker-entrypoint-initdb.d/10-socialtrend.js:ro
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m,uid=999,gid=999,mode=0700
+      - /data/configdb:rw,noexec,nosuid,nodev,size=1m,uid=999,gid=999,mode=0700
+    healthcheck:
+      test: [CMD, mongosh, --quiet, --nodb, /opt/socialtrend-mongodb/healthcheck.js]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+      start_period: 120s
+    logging:
+      driver: local
+      options:
+        max-size: 5m
+        max-file: "3"
+
+  mongodb-proxy:
+    # Existing local Python image; no relay image download or custom build.
+    image: python:3.11.18-slim-bookworm@sha256:0f6686ddd2ccdb042d2b5b15f1cc6f015b2fdf5dc159fcccd9d4ad9d70904898
+    platform: linux/amd64
+    pull_policy: never
+    profiles: [mongodb-admin]
+    user: "65534:65534"
+    entrypoint: [python, -B, /opt/socialtrend-mongodb/tcp_proxy.py]
+    read_only: true
+    restart: "no"
+    cpus: 0.1
+    mem_limit: 64m
+    memswap_limit: 64m
+    pids_limit: 32
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 10s
+    networks: [backend, edge]
+    ports: ["127.0.0.1:27018:27018"]
+    volumes:
+      - ./mongodb/tcp_proxy.py:/opt/socialtrend-mongodb/tcp_proxy.py:ro
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    logging:
+      driver: local
+      options:
+        max-size: 2m
+        max-file: "2"
+
 networks:
   backend:
     internal: true
@@ -258,3 +333,12 @@ volumes:
   hdfs-dn1:
   kafka-data:
   spark-work:
+  mongo-data:
+
+secrets:
+  mongodb_admin_password:
+    file: ./runtime/mongodb/secrets/mongodb_admin_password
+  mongodb_writer_password:
+    file: ./runtime/mongodb/secrets/mongodb_writer_password
+  mongodb_reader_password:
+    file: ./runtime/mongodb/secrets/mongodb_reader_password

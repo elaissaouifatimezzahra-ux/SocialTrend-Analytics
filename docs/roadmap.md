@@ -25,6 +25,8 @@ Les tests accompagnent chaque composant dès sa réalisation ; la phase 8 consol
 
 **Mission 2.3, validation locale du 5 décembre :** [27 critères techniques PASS](spark-setup.md), les 17 preuves antérieures conservées ; Parquet HDFS, Streaming Kafka/reprise et UI Windows exécutés séquentiellement. Échec Snappy corrigé par `exec` explicite sur le tmpfs privé Spark, sans image reconstruite ni JAR remplacé. Garde disque historique de nouveau satisfaite, baseline intacte. Simultanéité supplémentaire NON EXÉCUTÉE : 3,643196 Gio disponibles pour 4,4375 requis. HDFS/proxy et Kafka repris, Spark/proxy UI arrêtés. Les réserves de sécurité sont conservées ; aucune tâche 2.4 commencée.
 
+**Mission 2.4 clôturée, 5 décembre :** [26 critères PASS](mongodb-setup.md), dont Compass par observation manuelle confirmée par l’utilisateur ; les 25 résultats antérieurs sont conservés. Budget MongoDB exceptionnellement étendu à **3 Gio** sur autorisation explicite, garde **2,9 Gio** vérifiée et baseline historique intacte. L’origine de la variation globale disque reste non déterminée ; budgets des autres composants et réserves de sécurité conservés. Le test Spark–MongoDB est **reporté à 2.5**, sous réserve de qualification de sécurité du connecteur. La tâche **2.5 n’est pas commencée** et nécessite une autorisation de son périmètre.
+
 ## Livrables de la phase 1
 
 - [Matrice de compatibilité](compatibility-matrix.md) : versions exactes retenues comme références initiales, métadonnées d’artefacts et sources officielles ; réserves conservées.

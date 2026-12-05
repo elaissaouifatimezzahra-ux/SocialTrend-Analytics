@@ -4,6 +4,8 @@ Plan de phase 1 du **30 novembre 2026**, statut **Proposé hors périmètres HDF
 
 ## État des collisions observables
 
+**Complément MongoDB 2.4, 5 décembre :** `mongodb` n’appartient qu’au backend interne, sans port publié, volume neuf **`socialtrend-a_mongo-data`**. Le profil optionnel `mongodb-admin` ajoute un relais TCP réutilisant l’image Python existante, backend/edge, destination fixe `mongodb:27017`, seul binding **`127.0.0.1:27018`**. Compass s’authentifie comme lecteur ; une lecture anonyme depuis Windows est réellement rejetée. Aucun réseau TP raccordé, aucun TTL métier créé. [Procédures, tests et réserves](mongodb-setup.md).
+
 Les écoutes Windows TCP ont été relevées en lecture seule. Ports distincts observés : `80, 135, 139, 445, 902, 912, 1433, 1434, 1521, 2030, 2383, 5040, 5432, 5939, 8069, 9080, 9222, 11434, 27036, 42050, 49664–49670, 49673, 49958, 50131, 51423, 55740–55742, 61210, 61212`. Cette liste ne permet pas d’attribuer chaque port à un ancien TP. Les ports UDP ont aussi été consultés ; le projet ne prévoit pas de publication UDP.
 
 Exclusions TCP Windows observées, identiques en IPv4 et IPv6 : `80`, `50000–50059`, `50131`, `52155–52254`, `53161–53260`, `53261–53360`, `54233–54332`, `54433–54532`, `54533–54632`, `54633–54732`, `54733–54832`.
@@ -49,7 +51,8 @@ Toute publication proposée se lie à **`127.0.0.1`** uniquement. Les lignes « 
 | `spark-ui-proxy`, A | 8080 | 14040 | Profil `spark-admin`, relais local, arrêté après démonstration |
 | `spark-driver`, B | 4040 | 14040, option future | Accès B restant conceptuel, non simultané avec A |
 | Executors Spark | Ports internes de transfert | Aucun | Dynamiques possibles entre membres du seul `backend` ; ne pas publier une plage sur Windows |
-| `mongodb` | 27017 | 27018, option | Accès administratif local ; API/traitements utilisent `mongodb:27017` |
+| `mongodb`, A | 27017 | Aucun | Serveur authentifié exclusivement sur backend ; traitements utilisent `mongodb:27017` |
+| `mongodb-proxy`, A | 27018 | 27018 | Profil optionnel `mongodb-admin`, 127.0.0.1 uniquement, relais TCP fixe pour Compass |
 | `api` | 8000 | 18000 | FastAPI, A ou scénario présentation |
 | `frontend` | 5173 | 15173 | Serveur Vite de développement, pas un serveur de production |
 | `prometheus` | 9090 | 19090 | Consultation des métriques locales |

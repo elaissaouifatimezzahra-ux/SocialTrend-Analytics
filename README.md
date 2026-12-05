@@ -8,6 +8,8 @@ Projet académique d’ingénierie Big Data pour analyser les tendances des rés
 
 La tâche **2.2 Kafka** a obtenu **22/22 critères techniques PASS** ; voir [configuration et réserves](docs/kafka-setup.md). La tâche **2.3 Spark obtient 27/27 critères techniques PASS le 5 décembre**, les 17 preuves antérieures étant conservées : Parquet HDFS, Streaming Kafka avec reprise et UI complète validés **séquentiellement**. L’image existante est réutilisée et la garde disque historique est de nouveau satisfaite sans réinitialisation. L’essai simultané Spark/HDFS/Kafka reste **NON EXÉCUTÉ**, refusé sous le seuil de 4,4375 Gio. HDFS, son proxy et Kafka sont repris ; Spark/proxy UI arrêtés après démonstration. Voir [les preuves, réserves de sécurité et commandes](docs/spark-setup.md). Cette validation de la tâche 2.3 ne clôt pas la phase 2 ; collecte, pipelines métier, modèles, API et dashboard restent non implémentés.
 
+La tâche **2.4 MongoDB est clôturée : 26/26 critères PASS** en standalone, dont la consultation Compass confirmée manuellement par l’utilisateur, sans test graphique automatisé. Les 25 preuves techniques précédentes sont conservées. L’extension exceptionnelle du budget MongoDB à **3 Gio**, garde prudente **2,9 Gio**, est vérifiée avec la baseline historique inchangée ; l’origine de la variation globale disque reste non déterminée. Aucun budget des autres composants n’est modifié. Le test Spark–MongoDB est reporté à la tâche 2.5, sous réserve de qualification de sécurité du connecteur ; cette tâche n’est pas commencée. Voir [le guide MongoDB et ses réserves](docs/mongodb-setup.md).
+
 ## Objectifs
 
 - Collecter des publications réelles et les ingérer avec Kafka.
