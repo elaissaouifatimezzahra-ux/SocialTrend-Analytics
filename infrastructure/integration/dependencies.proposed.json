@@ -1,0 +1,34 @@
+{
+  "status": "Authorized by user; installed and runtime imports authenticated against MongoDB without writes",
+  "qualification_date": "2026-12-05",
+  "target": "Existing Spark image: CPython 3.11.18, Linux amd64; driver-only MongoDB access",
+  "image_rebuild_required": false,
+  "requested_additional_disk_budget_bytes": 33554432,
+  "total_download_bytes": 1400035,
+  "checksum_scope": "SHA-256 verified against both downloaded wheel archives before extraction and Linux import",
+  "optional_extras": [],
+  "artifacts": [
+    {
+      "package": "pymongo",
+      "version": "4.20.2",
+      "requires_python": ">=3.11",
+      "filename": "pymongo-4.20.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "size_bytes": 1039580,
+      "sha256": "713a79e8be76fc3edb7c765a6770adbc83f1b6f7c7a6450ede15b4db1382531e",
+      "url": "https://files.pythonhosted.org/packages/1b/38/acf66853d678d4909ebe441555f125922442a9125b954e534df63c1fca29/pymongo-4.20.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "required_dependencies": [
+        "dnspython>=2.7.0,<3.0.0"
+      ]
+    },
+    {
+      "package": "dnspython",
+      "version": "2.9.2",
+      "requires_python": ">=3.11",
+      "filename": "dnspython-2.9.2-py3-none-any.whl",
+      "size_bytes": 360455,
+      "sha256": "af15f7d385a6ae2fb35a796fde2138004c8c42c7389090e2addc83e3b3340fd8",
+      "url": "https://files.pythonhosted.org/packages/1e/0c/5346358b3a20275d256978c35203ddc2c8617f78c1b23795b79ba22ced6d/dnspython-2.9.2-py3-none-any.whl",
+      "required_dependencies": []
+    }
+  ]
+}

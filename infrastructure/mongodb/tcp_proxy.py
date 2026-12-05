@@ -3,6 +3,7 @@ import select
 import socket
 import socketserver
 import threading
+import signal
 
 SLOTS = threading.BoundedSemaphore(8)
 
@@ -37,5 +38,15 @@ class Server(socketserver.ThreadingTCPServer):
     daemon_threads = True
 
 
-with Server(('0.0.0.0', 27018), Handler) as server:
-    server.serve_forever()
+def main():
+    with Server(('0.0.0.0', 27018), Handler) as server:
+        def request_stop(_signal, _frame):
+            # shutdown must run outside the thread executing serve_forever.
+            threading.Thread(target=server.shutdown, daemon=True).start()
+        signal.signal(signal.SIGTERM, request_stop)
+        signal.signal(signal.SIGINT, request_stop)
+        server.serve_forever(poll_interval=0.2)
+
+
+if __name__ == '__main__':
+    main()

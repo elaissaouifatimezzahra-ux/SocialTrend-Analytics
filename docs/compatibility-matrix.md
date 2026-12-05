@@ -92,6 +92,8 @@ La validation de sécurité de la distribution finale demeure **ouverte**, notam
 
 **Complément ciblé 2.4, 5 décembre :** référence connecteur **10.7.0 / Scala 2.12**, plage driver `[5.1.1,5.1.99)` et artefacts Maven reconfirmés sans installation. Nouveaux avis officiels : **CVE-2026-144282** affecte 10.7.0 (credentials dans le catalogue), **CVE-2026-141347**, **129932**, **88032**, **88033** affectent le driver proposé 5.1.4 selon les chemins POJO, SRV, chiffrement réactif et GridFS. Aucune réserve levée ni remplacement isolé ; [applicabilité, sources CNA et test Spark complémentaire non exécuté](mongodb-setup.md). Les références de versions de phase 1 restent inchangées.
 
+**Qualification ciblée 2.5, 5 décembre :** SPARK-470 est corrigé en **11.2.0**, mais cette branche exige **Spark 4+ / Scala 2.13**. Maven Scala 2.12 reste à 10.7.0, affecté ; aucun correctif compatible vérifié. Ne pas installer le connecteur historique sur cette base. Alternative **autorisée, installée et testée par groupes** : PyMongo **4.20.2** + dnspython **2.9.2**, driver Python seulement, trois agrégats bornés. Empreintes et imports Python 3.11.18 vérifiés ; écritures, lectures SCRAM writer/reader et replay d’upserts réels à MongoDB 8.0.38 : trois documents cohérents avec le Parquet. [Preuves et limites](integration-setup.md), [qualification initiale conservée](integration-history.md). Les références historiques ne sont pas modifiées et les réserves des images restent ouvertes ; pas de connecteur Java installé ni de simultanéité complète revendiquée.
+
 ## GitHub Actions : versions exactes proposées
 
 | Action | Release stable observée | Commit de tag vérifié via l’API GitHub |

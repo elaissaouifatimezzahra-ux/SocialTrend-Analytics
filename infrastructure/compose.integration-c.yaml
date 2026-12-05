@@ -1,0 +1,7 @@
+# Read-only HDFS phase: reuse the already qualified 256 MiB DataNode budget.
+services:
+  datanode-lite:
+    mem_limit: 256m
+    memswap_limit: 256m
+    environment:
+      HADOOP_HEAPSIZE_MAX: "128"

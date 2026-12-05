@@ -4,6 +4,8 @@
 
 **Tâche 2.4 clôturée : 26/26 critères PASS**, avec les 25 preuves techniques précédentes conservées et le critère 24 confirmé manuellement par l’utilisateur. La nouvelle enveloppe MongoDB de **3 Gio**, exceptionnellement autorisée, est vérifiée avec la baseline historique intacte. La cause de la variation globale disque reste non déterminée ; cette décision ne constitue pas son explication. Le test Spark–MongoDB reste **NON EXÉCUTÉ et reporté à la tâche 2.5**, sous réserve de qualification de sécurité du connecteur. Aucune tâche 2.5, collecte ou fonctionnalité métier commencée.
 
+**Complément ultérieur — tâche 2.5 :** le paragraphe précédent décrit la clôture historique 2.4. La liaison Spark–MongoDB via PyMongo est désormais validée par groupes : trois agrégats persistants, cohérents avec Parquet, et réécriture idempotente. Le connecteur Java n’a pas été installé ; ses réserves restent ouvertes. L’exception MongoDB de 1024 Mio et le budget disque exceptionnel de 4 Gio concernent uniquement cette intégration ; les 26 preuves individuelles, les mesures précédentes et la baseline restent conservées. Voir [la validation et les gardes applicables](integration-setup.md).
+
 Le dépôt était propre, synchronisé avec `origin/main`, commit **`7939cec`**. Aucun ancien conteneur actif. Diagnostic initial : Windows **15,715 Gio** au total, **3,315 Gio** disponibles ; C: **146,820 Gio** libres ; Docker **7,611 Gio**, `MemAvailable` **7 513 212 Kio**. Ces valeurs sont des relevés, pas des réservations.
 
 ## Confirmation manuelle et décision de clôture

@@ -1,0 +1,90 @@
+name: socialtrend-a
+
+services:
+  namenode-lite:
+    extends: {file: compose.yaml, service: namenode}
+    profiles: [integration-lite]
+    hostname: namenode
+    mem_limit: 384m
+    memswap_limit: 384m
+    environment:
+      HADOOP_HEAPSIZE_MAX: "192"
+      HADOOP_OPTS: "-Djava.io.tmpdir=/tmp -XX:ErrorFile=/var/log/hadoop/hs_err_pid%p.log -Xlog:gc=info:stderr:time"
+    networks:
+      backend:
+        aliases: [namenode]
+
+  datanode-lite:
+    extends: {file: compose.yaml, service: datanode-1}
+    profiles: [integration-lite]
+    hostname: datanode-1
+    depends_on: !reset {}
+    mem_limit: 256m
+    memswap_limit: 256m
+    environment:
+      HADOOP_HEAPSIZE_MAX: "128"
+      HADOOP_OPTS: "-Djava.io.tmpdir=/tmp -XX:ErrorFile=/var/log/hadoop/hs_err_pid%p.log -Xlog:gc=info:stderr:time"
+    networks:
+      backend:
+        aliases: [datanode-1]
+
+  kafka-lite:
+    extends: {file: compose.yaml, service: kafka}
+    profiles: [integration-lite]
+    hostname: kafka
+    cpus: 0.75
+    mem_limit: 512m
+    memswap_limit: 512m
+    environment:
+      KAFKA_HEAP_OPTS: "-Xms64m -Xmx256m"
+      KAFKA_GC_LOG_OPTS: "-Xlog:gc=info:stderr:time"
+      KAFKA_JVM_PERFORMANCE_OPTS: "-XX:+UseG1GC -XX:MaxGCPauseMillis=200 -XX:MaxDirectMemorySize=64m -XX:+ExitOnOutOfMemoryError"
+    networks:
+      backend:
+        aliases: [kafka]
+
+  mongodb-lite:
+    extends: {file: compose.yaml, service: mongodb}
+    profiles: [integration-lite]
+    hostname: mongodb
+    networks:
+      backend:
+        aliases: [mongodb]
+
+  spark-integration-lite:
+    extends: {file: compose.yaml, service: spark-local}
+    profiles: [integration-lite]
+    hostname: spark-local
+    cpus: 1.0
+    mem_limit: 1024m
+    memswap_limit: 1024m
+    environment:
+      PYTHONPATH: /opt/integration-vendor:/opt/integration
+    secrets: [mongodb_writer_password, mongodb_reader_password]
+    volumes:
+      - ./integration:/opt/integration:ro
+      - ./integration/spark-lite.conf:/opt/socialtrend-spark/config/spark-defaults.conf:ro
+      - ./runtime/integration/vendor:/opt/integration-vendor:ro
+    networks:
+      backend:
+        aliases: [spark-local]
+
+networks:
+  backend:
+    external: true
+    name: socialtrend-a_backend
+
+volumes:
+  hdfs-nn: {external: true, name: socialtrend-a_hdfs-nn}
+  hdfs-dn1: {external: true, name: socialtrend-a_hdfs-dn1}
+  kafka-data: {external: true, name: socialtrend-a_kafka-data}
+  mongo-data: {external: true, name: socialtrend-a_mongo-data}
+  spark-work: {external: true, name: socialtrend-a_spark-work}
+
+secrets:
+  mongodb_admin_password:
+    file: ./runtime/mongodb/secrets/mongodb_admin_password
+  mongodb_writer_password:
+    file: ./runtime/mongodb/secrets/mongodb_writer_password
+  mongodb_reader_password:
+    file: ./runtime/mongodb/secrets/mongodb_reader_password

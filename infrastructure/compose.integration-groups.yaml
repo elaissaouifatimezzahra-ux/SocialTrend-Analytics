@@ -1,0 +1,53 @@
+name: socialtrend-a
+services:
+  namenode-lite:
+    extends: {file: compose.yaml, service: namenode}
+    profiles: !override [integration-b, integration-c]
+    environment:
+      HADOOP_OPTS: "-Djava.io.tmpdir=/tmp -XX:ErrorFile=/var/log/hadoop/hs_err_pid%p.log -Xlog:gc=info:stderr:time"
+    networks:
+      backend:
+        aliases: [namenode]
+  datanode-lite:
+    extends: {file: compose.yaml, service: datanode-1}
+    profiles: !override [integration-b, integration-c]
+    depends_on: !reset {}
+    environment:
+      HADOOP_OPTS: "-Djava.io.tmpdir=/tmp -XX:ErrorFile=/var/log/hadoop/hs_err_pid%p.log -Xlog:gc=info:stderr:time"
+    networks:
+      backend:
+        aliases: [datanode-1]
+  kafka-lite:
+    # Reuse the validated normal broker budget for CLI production/consumption.
+    extends: {file: compose.yaml, service: kafka}
+    image: apache/kafka@sha256:8f325fc00143fed78eabe00b033a86747078bb06edc21345d06651f77ae44f30
+    profiles: !override [integration-a, integration-b]
+    environment:
+      KAFKA_GC_LOG_OPTS: "-Xlog:gc=info:stderr:time"
+    networks:
+      backend:
+        aliases: [kafka]
+  mongodb-lite:
+    extends: {file: compose.integration-lite.yaml, service: mongodb-lite}
+    image: mongo@sha256:872223afd9b2ea8688ed47dad8abbc1eef89d8f2ef4c4a1bebfb448f09420ae2
+    profiles: !override [integration-mongo, integration-c]
+    mem_limit: 1024m
+    memswap_limit: 1024m
+  spark-integration-lite:
+    extends: {file: compose.integration-lite.yaml, service: spark-integration-lite}
+    profiles: !override [integration-b, integration-c]
+networks:
+  backend: {external: true, name: socialtrend-a_backend}
+volumes:
+  hdfs-nn: {external: true, name: socialtrend-a_hdfs-nn}
+  hdfs-dn1: {external: true, name: socialtrend-a_hdfs-dn1}
+  kafka-data: {external: true, name: socialtrend-a_kafka-data}
+  mongo-data: {external: true, name: socialtrend-a_mongo-data}
+  spark-work: {external: true, name: socialtrend-a_spark-work}
+secrets:
+  mongodb_admin_password:
+    file: ./runtime/mongodb/secrets/mongodb_admin_password
+  mongodb_writer_password:
+    file: ./runtime/mongodb/secrets/mongodb_writer_password
+  mongodb_reader_password:
+    file: ./runtime/mongodb/secrets/mongodb_reader_password
