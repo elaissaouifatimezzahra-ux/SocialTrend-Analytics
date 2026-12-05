@@ -1,6 +1,6 @@
 # Réseau et stockage — phase 1
 
-Plan de phase 1 du **30 novembre 2026**, statut **Proposé hors périmètres HDFS et Kafka A réalisés**. Mise à jour ciblée du 4 décembre : HDFS A et son proxy admin sont implémentés et testés ; voir [les preuves et limites](hdfs-setup.md). Kafka A est désormais testé sur backend interne, listeners INTERNAL 9092 et CONTROLLER 9093 sans publication Windows, volume `socialtrend-a_kafka-data` ; [preuves, rétention réellement appliquée et limites](kafka-setup.md). Les inventaires historiques et les propositions des autres composants restent à revalider avant leur mise en œuvre. Voir [le dimensionnement](infrastructure-sizing.md) et [la matrice](compatibility-matrix.md).
+Plan de phase 1 du **30 novembre 2026**, statut **Proposé hors périmètres HDFS, Kafka et Spark A local réalisés**. Mise à jour HDFS/Kafka du 4 décembre, complément Spark du 5 décembre ci-dessous : HDFS A et son proxy admin sont implémentés et testés ; voir [les preuves et limites](hdfs-setup.md). Kafka A est testé sur backend interne, listeners INTERNAL 9092 et CONTROLLER 9093 sans publication Windows, volume `socialtrend-a_kafka-data` ; [preuves, rétention réellement appliquée et limites](kafka-setup.md). Les inventaires historiques et les propositions des autres composants restent à revalider avant leur mise en œuvre. Voir [le dimensionnement](infrastructure-sizing.md) et [la matrice](compatibility-matrix.md).
 
 ## État des collisions observables
 
@@ -13,6 +13,8 @@ Exclusions TCP Windows observées, identiques en IPv4 et IPv6 : `80`, `50000–5
 Les réseaux existants sont `bridge` (172.17.0.0/16), `tp-hadoop_default` (172.18.0.0/16), `tp-spark_default` (172.19.0.0/16), `host` et `none`. Les cinq volumes inventoriés appartiennent aux anciens usages ; aucun nom `socialtrend-a_*` ou `socialtrend-b_*` n’existe. Ne rien réutiliser ou modifier. Les noms de conteneurs globaux tels que `namenode` sont déjà pris : conserver impérativement la génération des noms par Compose. L’absence de collision observée ne réserve pas un port ; revérifier juste avant une future exécution.
 
 ## Identité et réseaux Docker
+
+**Complément Spark 2.3, 5 décembre :** `spark-local` n’utilise que backend, sans publication RPC/UI directe. Le nouveau `spark-ui-proxy` utilise backend/edge, réutilise l’image Nginx existante et publie **127.0.0.1:14040** vers la destination fixe `spark-local:4040`. L’ancien conteneur proxy HDFS est conservé intact. UI complète contrôlée depuis Windows ; Streaming et reprise vérifiés avec checkpoint et sortie Parquet locaux sur `socialtrend-a_spark-work`, pas un checkpoint HDFS. [Intégrations, état final et réserves](spark-setup.md). Aucun nouveau réseau ni ancien TP raccordé.
 
 - Noms de projet Compose distincts envisagés : **`socialtrend-a`** et **`socialtrend-b`**. Les deux topologies ne sont pas destinées à fonctionner simultanément ; elles partagent les ports hôte proposés. La séparation des volumes évite de convertir implicitement un HDFS à un DataNode en HDFS de démonstration.
 - Utiliser les noms de service DNS internes indiqués ci-dessous ; laisser Compose générer les noms de conteneurs, sans `container_name` global. Étiqueter les ressources avec le projet et la topologie.
@@ -43,7 +45,9 @@ Toute publication proposée se lie à **`127.0.0.1`** uniquement. Les lignes « 
 | `spark-worker-1` | 7078 / 8081 | Aucun / 18081, option | Port worker fixé / interface, B |
 | `spark-worker-2` | 7078 / 8081 | Aucun / 18082, option | Même port interne, autre conteneur, B |
 | `spark-driver` | 7079 / 7080 | Aucun | RPC driver / block manager fixés, B |
-| `spark-driver` ou `spark-local` | 4040 | 14040, option | Interface du seul job actif, B ou A |
+| `spark-local`, A | 4040 | Aucun | Application UI interne pendant le job, relais par `spark-ui-proxy` |
+| `spark-ui-proxy`, A | 8080 | 14040 | Profil `spark-admin`, relais local, arrêté après démonstration |
+| `spark-driver`, B | 4040 | 14040, option future | Accès B restant conceptuel, non simultané avec A |
 | Executors Spark | Ports internes de transfert | Aucun | Dynamiques possibles entre membres du seul `backend` ; ne pas publier une plage sur Windows |
 | `mongodb` | 27017 | 27018, option | Accès administratif local ; API/traitements utilisent `mongodb:27017` |
 | `api` | 8000 | 18000 | FastAPI, A ou scénario présentation |
@@ -71,7 +75,7 @@ Les noms effectifs seront `<projet>_<clé>` ; par exemple `socialtrend-a_hdfs-nn
 | `hdfs-dn2` | `/var/lib/hadoop-hdfs/data` | `datanode-2`, B | Autres copies physiques ; volume distinct de dn1 |
 | `kafka-data` | `/var/lib/kafka/data` | `kafka` | Segments, offsets et métadonnées KRaft ; `log.dirs` / `metadata.log.dir` explicites et non partagés |
 | `mongo-data` | `/data/db` | `mongodb` | Données et journal WiredTiger, uniquement nouvelles données SocialTrend |
-| `spark-local-work` | `/var/lib/spark/work` | `spark-local`, A | Spill et fichiers temporaires ; pas de checkpoint durable ici |
+| `spark-work` | `/work` | `spark-local`, A | Volume réalisé : scratch, preuves et checkpoints techniques locaux ; aucun checkpoint métier |
 | `spark-worker1-work` | `/var/lib/spark/work` | `spark-worker-1`, B | Scratch worker indépendant |
 | `spark-worker2-work` | `/var/lib/spark/work` | `spark-worker-2`, B | Scratch indépendant ; ne pas partager le répertoire de travail des workers |
 | `spark-driver-work` | `/var/lib/spark/work` | `spark-driver`, B | Scratch driver |
@@ -88,7 +92,7 @@ Un arrêt futur du projet devra préserver les volumes. Le formatage du NameNode
 
 ## Profils Compose envisagés
 
-HDFS A et Kafka A disposent désormais de leur [Compose exécutable](../infrastructure/compose.yaml), profils `hdfs`, `admin` et `kafka` ; les autres scénarios restent conceptuels. Les profils activent des groupes, sans garantir exclusion mutuelle ou santé. Vérifier les dépendances et le modèle rendu avant toute extension. Les rétentions présentées plus bas sont l’étude historique de phase 1 ; les valeurs appliquées à Kafka et leurs limites sont consignées dans [le guide d’exécution](kafka-setup.md).
+HDFS A, Kafka A et le sous-ensemble Spark local disposent de leur [Compose exécutable](../infrastructure/compose.yaml), profils `hdfs`, `admin`, `kafka`, `spark` et `spark-admin` ; les autres scénarios restent conceptuels. Spark seul, Spark/HDFS et Spark/Kafka sont validés séparément ; leur simultanéité reste non exécutée sous sa garde mémoire. Les profils activent des groupes, sans garantir exclusion mutuelle ou santé. Vérifier les dépendances et le modèle rendu avant toute extension. Les rétentions présentées plus bas sont l’étude historique de phase 1 ; les valeurs appliquées à Kafka et leurs limites sont consignées dans [le guide d’exécution](kafka-setup.md). Les checkpoints locaux de validation 2.3 sur `spark-work` sont une exception technique isolée, sans changement du choix HDFS pour les futurs checkpoints métier.
 
 | Profil/scénario | Services à activer ensemble | Contraintes |
 | --- | --- | --- |

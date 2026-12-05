@@ -4,7 +4,8 @@ La mission **2.1** couvre le NameNode, un DataNode HDFS A et le proxy Nginx d’
 
 | Chemin | Responsabilité |
 | --- | --- |
-| `compose.yaml` | Projet `socialtrend-a`, profils `hdfs`, `admin` et `kafka`, backend interne et edge distinct pour le seul proxy |
+| `compose.yaml` | Projet `socialtrend-a`, profils `hdfs`, `admin`, `kafka`, `spark` et `spark-admin` ; calculs internes, proxies seuls sur backend/edge |
+| `spark/` | Image dédiée, artefacts verrouillés, scripts de build/soumission et jobs synthétiques ; validation A réussie, intégrations B/C/D bloquées par la RAM |
 | `kafka/` | Configuration KRaft, cluster ID stable, gardes de stockage, démarrage, healthcheck et création vérifiée des topics |
 | `hdfs/Dockerfile` | Base Hadoop locale par digest, remplacement du JDK dans la seule image dérivée, SHA-256 fixe |
 | `.dockerignore` | Contexte de build limité au Dockerfile et à l’archive JDK autorisée |
@@ -26,6 +27,8 @@ Compose épingle Hadoop conservé et **Nginx 1.30.8-alpine-slim amd64** par dige
 
 La tâche **2.2 Kafka** est réalisée et testée : **22 critères PASS**, 10 tests locaux et 7 méthodes d’intégration Kafka PASS après corrections ciblées. Le profil `kafka` démarre uniquement le broker/controller, sans port Windows ; consulter [le guide Kafka](../docs/kafka-setup.md) pour seuils, commandes, rétentions et réserves du patch JVM. Ne pas arrêter HDFS pour ces commandes.
 
-Les réserves de sécurité des paquets et les limites de sortie du réseau edge sont documentées ; ces validations ne garantissent pas la sécurité d’une exposition publique. Aucun service Spark, MongoDB, NLP, API, frontend, YARN ou MapReduce configuré pour SocialTrend. L’archive JDK reste hors Git dans `infrastructure/runtime/jdk/`.
+Les réserves de sécurité des paquets et les limites de sortie du réseau edge sont documentées ; ces validations ne garantissent pas la sécurité d’une exposition publique. Aucun service MongoDB, NLP, API, frontend, YARN ou MapReduce configuré pour SocialTrend. L’archive JDK reste hors Git dans `infrastructure/runtime/jdk/`.
+
+La tâche 2.3 réutilise `socialtrend/spark:3.5.10-python311` et valide local[2], Parquet HDFS, Streaming Kafka/reprise et UI. [Bilan, commandes et gardes](../docs/spark-setup.md) : **27 PASS en validation séquentielle**, pas de validation simultanée sous la garde de 4,4375 Gio. Le tmpfs privé Spark impose `exec` pour Snappy, tout en conservant 0700, `nosuid,nodev` et ses limites. Le proxy UI réutilise l’image Nginx, dans un conteneur à 64 Mio, sans recréer celui de HDFS ; 127.0.0.1:14040 uniquement pendant démonstration. HDFS/proxy et Kafka repris, Spark/proxy UI arrêtés après les jobs. Aucun service MongoDB ou composant métier ajouté.
 
 Ne jamais modifier, arrêter ou supprimer les conteneurs, réseaux et volumes des autres projets. Aucun nettoyage global Docker, `down -v`, nom global de conteneur ou changement WSL. Voir [l’architecture](../docs/architecture.md) et [les tests des gardes](../tests/infrastructure/test_hdfs_storage_guard.py).

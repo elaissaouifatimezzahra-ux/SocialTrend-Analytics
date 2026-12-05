@@ -6,6 +6,8 @@
 
 ## Diagnostic actualisé en lecture seule
 
+**Tâche 2.3, complément du 5 décembre :** Spark local[2] exécuté sous **1 792 Mio / 2 CPU**, heap 768 Mio, Python driver/workers 3.11.18. Échantillons A historiques **489,6–546,1 Mio**, UI **553,7 Mio**, reprise Streaming **611,6 Mio**, distincts du heap et non des maxima continus. Proxy UI temporaire séparé **64 Mio / 0,10 CPU**, mesuré **5,684 Mio**, même image Nginx locale : préserver le conteneur HDFS interdit sa recréation pour ajouter un port. Seuil Spark seul **2,75 Gio**, avec son proxy **2,8125 Gio** ; tous les seuils HDFS/Kafka sont conservés. Garde disque historique de nouveau satisfaite sans réinitialisation après redémarrage Windows. [Budget, seuils cumulés et résultats réels](spark-setup.md). Ne pas conclure à la simultanéité à partir des validations séquentielles.
+
 **Complément de tâche 2.2, 4 décembre :** Kafka A est testé avec son plafond proposé **768 Mio / 1 CPU**, heap 384 Mio. Les seuils de RAM Windows libre sont **1,75 Gio Kafka seul**, **2,625 Gio avec HDFS**, **2,6875 Gio avec HDFS et proxy**, chacun incluant la marge de 1 Gio. Les seuils HDFS précédents sont inchangés. [Mesures réelles, fluctuations mémoire et limites](kafka-setup.md) distinguent Docker, heap et WSL ; cette validation locale n’étend pas le budget aux autres composants.
 
 Relevés complétés vers **21 h 28–21 h 30, Africa/Casablanca (20 h 28–20 h 30 UTC)**. Ils remplacent le diagnostic initial de 21 h 08 où Docker était inaccessible. Les valeurs libres sont instantanées, pas une réservation. Aucun conteneur ni distribution WSL n’a été démarré ou arrêté par l’audit. La lecture Linux a été effectuée dans `docker-desktop` seulement après confirmation de son état actif.
