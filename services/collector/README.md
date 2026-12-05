@@ -1,5 +1,5 @@
 # Collector
 
-Futur service Python 3.11 de collecte de publications réelles depuis Bluesky Jetstream et de publication dans Kafka. Il devra borner le débit, appliquer la minimisation, gérer reconnexions et erreurs et respecter un contrat de données versionné.
+Collecteur Python réel implémenté dans `../socialtrend/collector.py`, contrat exécutable partagé et schéma `post-v1.schema.json`. Première collecte Jetstream v2 : 1 000 événements confirmés puis relus dans Kafka après redémarrage, sans contenu brut dans les journaux.
 
-Aucun collecteur ni accès réseau n’est implémenté. Les schémas, filtres et modalités de reprise restent à valider selon [la roadmap](../../docs/roadmap.md).
+Voir [le guide et les limites](../../docs/collector-setup.md). Données, curseurs, clé HMAC et preuves privées exclus de Git.

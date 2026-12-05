@@ -11,14 +11,14 @@ RUNTIME = ROOT / 'infrastructure/runtime/integration'
 LIMIT = 32 * 1024**2
 
 
-def disk_guard(mongodb_safety_gib=2.9):
-    if mongodb_safety_gib not in (2.9,3.9):
+def disk_guard(mongodb_safety_gib=2.9,spark_safety_gib=2.9):
+    if mongodb_safety_gib not in (2.9,3.9,4.9) or spark_safety_gib not in (2.9,3.9):
         raise ValueError('Unsupported explicitly bounded disk policy')
     free = shutil.disk_usage(ROOT).free
     for component in ('spark', 'mongodb'):
         baseline = json.loads((ROOT / 'infrastructure/runtime' / component / 'baseline.json')
                               .read_text(encoding='utf-8-sig'))
-        safety=mongodb_safety_gib if component=='mongodb' else 2.9
+        safety=mongodb_safety_gib if component=='mongodb' else spark_safety_gib
         if free < 12 * 1024**3 or baseline['DiskFreeBytes'] - free > safety * 1024**3:
             raise RuntimeError(f'Historical disk guard refuses operation: {component}')
     return free

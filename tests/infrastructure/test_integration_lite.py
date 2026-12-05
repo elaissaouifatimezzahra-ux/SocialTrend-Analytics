@@ -76,9 +76,10 @@ class LitePolicyTests(unittest.TestCase):
         assert_exclusive([c])
 
     def test_cgroup_measurements_include_peak_events_cpu_and_swap(self):
-        raw='100\n200\nlow 0\nhigh 0\nmax 0\noom 0\noom_kill 0\nsome avg10=0.00 avg60=0.00\nfull avg10=0.00 avg60=0.00\n0\nusage_usec 321\nuser_usec 123'
+        raw='100\n200\nlow 0\nhigh 0\nmax 0\noom 0\noom_kill 0\nsome avg10=0.00 avg60=0.00\nfull avg10=0.00 avg60=0.00\n0\nusage_usec 321\nuser_usec 123\n42'
         with patch('monitor_memory.output',return_value=raw): result=container_memory('test')
         self.assertEqual((result['current'],result['peak'],result['cpu_usage_usec'],result['swap_bytes']),(100,200,321,0))
+        self.assertEqual(result['pids_current'],42)
 
     def test_missing_vm_pressure_is_not_accepted(self):
         with patch('monitor_memory.output',return_value='MemAvailable: 7000000 kB\nSwapTotal: 0 kB\nSwapFree: 0 kB'):

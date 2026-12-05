@@ -1,0 +1,16 @@
+services:
+  namenode-lite:
+    profiles: !override [integration-b, integration-c, business-batch, business-hdfs]
+  datanode-lite:
+    profiles: !override [integration-b, integration-c, business-batch, business-hdfs]
+  spark-integration-lite:
+    # Spark has two internal cached pools of up to 100 threads each; business SQL
+    # exceeds the old 256 PID cap. Keep a finite task cap without changing RAM/CPU.
+    pids_limit: 384
+    profiles: !override [integration-b, integration-c, business-batch]
+    environment:
+      PYTHONPATH: /opt/business:/opt/business-vendor:/opt/integration:/opt/integration-vendor
+    volumes:
+      - ../services:/opt/business:ro
+      - ../data/business:/runtime
+      - ./runtime/business/vendor:/opt/business-vendor:ro

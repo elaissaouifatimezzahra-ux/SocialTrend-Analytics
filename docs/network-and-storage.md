@@ -1,5 +1,15 @@
 # Réseau et stockage — phase 1
 
+## Complément réalisé phases 3–5
+
+Le profil normal reste inchangé ; `compose.business.yaml` ajoute des montages de code/runtime privés et des profils précis par groupe. **Aucun port métier publié**. Seul le collecteur Python temporaire rejoint backend et edge pour contacter le WebSocket TLS officiel ; il n’écoute pas et ne relaie pas de connexion. HDFS, Kafka, Spark et MongoDB restent sur backend interne. Le réseau edge permet d’autres sorties en théorie : ce montage n’est pas un pare-feu de destination.
+
+Les cinq volumes SocialTrend existants sont réutilisés avec exclusivité des processus actifs et aucune suppression. Les snapshots métier et marqueurs d’expiration sont isolés par run ; les données techniques ne sont pas candidates. Kafka/Bronze 24 h, Silver 48 h, Gold/MongoDB sept jours : portée et limites dans [le pipeline](streaming-pipeline.md). Les requêtes de démonstration HDFS ne lisent que les métadonnées internes ; la consultation MongoDB réutilise le relais **127.0.0.1:27018** et le rôle reader existants, uniquement après arrêt des autres groupes. L’UI Compass reste manuelle, aucune UI Spark permanente n’est lancée.
+
+Inventaire : images et volumes conservés ; réseaux SocialTrend/anciens TP inchangés. Le bridge intégré change d’identifiant dans les relevés d’environnement, cause non déterminée, aucune réparation entreprise. Les anciens conteneurs de TP ne sont ni démarrés, ni modifiés, ni supprimés. Les preuves détaillées restent privées dans le runtime et [les mesures](infrastructure-sizing.md).
+
+## Plan historique de phase 1
+
 Plan de phase 1 du **30 novembre 2026**, statut **Proposé hors périmètres HDFS, Kafka et Spark A local réalisés**. Mise à jour HDFS/Kafka du 4 décembre, complément Spark du 5 décembre ci-dessous : HDFS A et son proxy admin sont implémentés et testés ; voir [les preuves et limites](hdfs-setup.md). Kafka A est testé sur backend interne, listeners INTERNAL 9092 et CONTROLLER 9093 sans publication Windows, volume `socialtrend-a_kafka-data` ; [preuves, rétention réellement appliquée et limites](kafka-setup.md). Les inventaires historiques et les propositions des autres composants restent à revalider avant leur mise en œuvre. Voir [le dimensionnement](infrastructure-sizing.md) et [la matrice](compatibility-matrix.md).
 
 ## État des collisions observables

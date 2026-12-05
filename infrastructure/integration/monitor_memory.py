@@ -69,7 +69,7 @@ def docker_memory():
 
 
 def container_memory(name):
-    files = ['memory.current', 'memory.peak', 'memory.events', 'memory.pressure', 'memory.swap.current','cpu.stat','memory.stat']
+    files = ['memory.current', 'memory.peak', 'memory.events', 'memory.pressure', 'memory.swap.current','cpu.stat','memory.stat','pids.current']
     try:
         lines = output(['docker', 'exec', name, 'cat', *['/sys/fs/cgroup/'+x for x in files]]).splitlines()
     except subprocess.CalledProcessError:
@@ -86,7 +86,7 @@ def container_memory(name):
     pressure = {key: float(value) for key, value in re.findall(r'^(some|full) avg10=([\d.]+)', '\n'.join(lines), re.M)}
     if set(pressure) != {'some', 'full'}:
         raise RuntimeError('Container memory pressure unavailable')
-    return dict(current=int(lines[0]), peak=int(lines[1]), events=events,
+    return dict(current=int(lines[0]), peak=int(lines[1]), events=events,pids_current=int(lines[-1]),
                 pressure=pressure, swap_bytes=int(lines[i+2]),
                 breakdown={line.split()[0]:int(line.split()[1]) for line in lines[i+3:]
                            if line.split()[0] in ('anon','file','shmem','kernel','inactive_file')},

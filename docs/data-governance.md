@@ -26,6 +26,8 @@ Un identifiant pseudonymisé peut rester réidentifiable. Ne pas qualifier d’a
 
 Les durées exactes pour Kafka, HDFS, MongoDB, rejets, checkpoints, caches, exports et sauvegardes ne sont pas encore fixées. La collecte ne doit pas commencer sans ces règles et un budget disque. Les futures opérations d’expiration devront être expressément autorisées et ne toucher aucune ressource existante d’un autre projet.
 
+**Application autorisée aux phases 3–5, 5 décembre 2026 :** Kafka/Bronze 24 h, Silver 48 h, Gold et agrégats MongoDB sept jours. Collecte publique de tendances, limitée à 1 000 événements et cinq minutes, sans redistribution ni profilage ; contrat minimisé, HMAC et réserves dans [le contrat métier](data-contracts.md). L’expiration des seuls snapshots métier marqués est autorisée, avec exclusion des données techniques. Checkpoints, rejets sans contenu et preuves sont limités aux exécutions bornées, inventoriés avec revue après sept jours ; leur effacement reste une procédure explicite, aucune collecte permanente autorisée. Les éventuelles obligations ou validations institutionnelles supplémentaires ne sont pas réputées acquises. Les limites de rétractation des snapshots antérieurs sont décrites dans [le pipeline](streaming-pipeline.md).
+
 ## Modifications et suppressions à la source
 
 Étudier les événements de modification et de suppression fournis par Jetstream, leur portée et leurs limites. Définir comment retrouver les copies, invalider les résultats concernés et recalculer les agrégats si nécessaire. Documenter les limites de propagation aux fichiers Parquet, checkpoints et sauvegardes ; ne pas promettre un effacement automatique avant validation.

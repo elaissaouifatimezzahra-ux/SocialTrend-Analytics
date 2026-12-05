@@ -1,5 +1,5 @@
 # Stream processing
 
-Accueillera les traitements PySpark avec Spark Structured Streaming : lecture Kafka, validation, nettoyage, déduplication, fenêtres temporelles et agrégations incrémentales. Les sorties HDFS/Parquet et MongoDB devront être cohérentes lors des reprises.
+`pipeline.py` est l’entrée spark-submit du traitement métier partagé dans `../socialtrend/spark_job.py` : validation stricte, nettoyage, Bronze minimisé, Silver dédupliqué, checkpoint HDFS et contrôle de reprise. Exécution et statut réel dans [le guide Streaming](../../docs/streaming-pipeline.md).
 
-Aucun job n’est implémenté. Les connecteurs, checkpoints, événements tardifs et garanties de traitement devront être testés. Voir [l’architecture](../../docs/architecture.md).
+L’existence du code et les tests unitaires ne constituent pas une validation réelle Kafka/Spark/HDFS ; conserver les gardes des groupes qualifiés et distinguer les preuves de phase 2 des nouveaux résultats métier.

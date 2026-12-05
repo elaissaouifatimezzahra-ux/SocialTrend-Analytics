@@ -1,5 +1,30 @@
 # Dimensionnement de l’infrastructure — phase 1
 
+## Mesures métier des phases 3–5 — 5 décembre 2026
+
+Les profils métier réutilisent les images et volumes qualifiés. Les montants suivants sont des **pics cgroup réellement observés**, pas des heaps Java ni une preuve que les quatre technologies peuvent tourner ensemble.
+
+| Groupe | NN | DN | Kafka | Spark | MongoDB | Admission froide Windows/Docker |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Collecte | — | — | 385,090 Mio | — | — | 2 Gio, incluant collecteur 256 Mio et marge 1 Gio |
+| Batch réel | 355,406 Mio | 162,770 Mio | — | 743,422 Mio | — | 2,75 Gio, sous-ensemble HDFS/Spark qualifié de C |
+| Publication | 365,691 Mio | 174,574 Mio | — | 569,648 Mio | 847,781 Mio | 3,75 Gio |
+| Reprise Kafka | 361,984 Mio | 173,316 Mio | 459,391 Mio | 573,520 Mio | — | 3,625 Gio |
+
+Collecteur mesuré : **32,223 Mio** ; vérification indépendante Kafka/Python **54,336 Mio** dans un essai distinct. MongoDB a déclenché l’alerte à 80 % pendant la publication, tout en restant sous la qualification à 85 % (**870,4 Mio**), sans OOM-kill ni swap. Ce faible écart ne garantit aucune charge supérieure. Minimum Windows des groupes qualifiés : collecte **2 182,605 Mio**, Batch **2 508,176 Mio**, publication **2 416,016 Mio**, reprise **2 505,906 Mio**, tous au-dessus de l’arrêt à 1 152 Mio.
+
+CPU Batch Spark : **38,624 secondes CPU cgroup sur 51,578 s échantillonnées**, soit environ **74,89 % d’un cœur logique** en moyenne. Les dérivées CPU instantanées peuvent surestimer une courte fenêtre à cause du décalage des lectures ; ne pas les confondre avec une violation mesurée du quota. Pic PID Spark échantillonné pendant ce Batch : **254**, pour la limite métier corrigée à **384** ; anciennes limites normales inchangées. Aucun pic mémoire d’un groupe séparé n’est présenté comme une consommation simultanée complète.
+
+Budget fichiers des deux nouveaux clients : **4 942 293 octets** après tests/caches, sous 100 Mio. Inventaire ponctuel Docker : **12 images / 10,12 Go**, **15 volumes / 1,623 Go**, **80 conteneurs / 270,4 Mo de couches écrites** à ce relevé, aucun actif ; ces totaux incluent les ressources antérieures et ne mesurent pas seuls la croissance du projet. La pagination Windows a été lue, jamais modifiée. Les exceptions disque Spark4/garde3,9 et Mongo5/garde4,9 sont explicitement autorisées pour les phases 3–5 ; réserve 12 Gio et baselines historiques conservées. Voir [les décisions](technical-decisions.md) et [les preuves métier](batch-analytics.md).
+
+Réserve d’inventaire : les 55 conteneurs préexistants sont présents, mêmes images ; 53 empreintes Config/HostConfig/Mounts restent identiques, deux conteneurs **de tests de signaux SocialTrend** ont une empreinte différente d’origine non déterminée. Le bridge Docker intégré a également changé d’identifiant ; les sept autres réseaux, dont ceux des anciens TP, sont conservés. Aucune réparation globale tentée et aucun ancien TP démarré/modifié par les scripts. Les redémarrages du MongoDB qualifié et de son relais pour la consultation sont explicitement ciblés et consignés dans les preuves privées.
+
+**Dernier instantané après les consultations : 86 conteneurs, tous arrêtés**, 12 images / 15 volumes / 8 réseaux conservés. Windows **4,550 Gio disponibles**, Docker **7 335,008 Mio disponibles**, swap nul, pression mémoire nulle au relevé. C: **153 079 463 936 octets / 142,566 Gio libres** ; variations globales **Spark3,795246 <3,9 Gio**, **MongoDB4,223415 <4,9 Gio**, gardes PASS à cet instant. Un audit final antérieur a temporairement refusé Spark ; la fluctuation s’est résorbée sans nettoyage ni changement de baseline. Une relance doit refaire les gardes : la marge Spark restante est faible et la variation globale n’est pas entièrement attribuée au projet.
+
+Tailles Docker relevées des volumes existants, incluant les données techniques : HDFS DataNode **526,1 ko**, NameNode **24,13 Mo**, Kafka **22,7 Mo**, MongoDB **211,4 Mo**, Spark work **863,4 ko**. Ces valeurs de `docker system df -v` ne sont ni des différences avant/après ni une mesure physique totale du VHDX Windows.
+
+## Étude historique de phase 1
+
 Étude historique du **30 novembre 2026**, diagnostic complété après ouverture de Docker Desktop. Les tableaux A/B ci-dessous conservent leurs estimations et réserves de phase 1 ; cette étude n’avait créé aucune ressource ni validé leur exécution complète. La réalisation HDFS autorisée est distinguée dans le complément ci-dessous. Voir [la matrice de compatibilité](compatibility-matrix.md) et [le plan réseau et stockage](network-and-storage.md).
 
 **Complément de phase 2, 4 décembre 2026 :** le seul sous-ensemble HDFS A est maintenant testé. Ses plafonds restent **896 Mio / 1 CPU** ; l’administration Nginx optionnelle ajoute **64 Mio / 0,10 CPU**, soit **960 Mio / 1,10 CPU**. Seuil Windows HDFS seul **1,875 Gio**, inchangé ; avec proxy **1,9375 Gio**, incluant la même marge de 1 Gio. Mesures réelles et budget du seul nouvel artefact image (300 Mio autorisés) dans [hdfs-setup.md](hdfs-setup.md), sans réévaluation des autres topologies ni promesse de simultanéité du pipeline complet. Les tableaux de phase 1 ci-dessous restent des estimations historiques.

@@ -90,6 +90,9 @@ class Viewer(Trial):
                                                  'mongosh','--quiet','--nodb','--eval',code]))
                 assert canonical(observed)==canonical(values),'MongoDB read-only persistence check failed'
                 result['authenticated_persistence_read']=True
+                callback=getattr(self,'read_only_callback',None)
+                if callback is not None:
+                    result['business_read_only_validation']=callback()
                 print(json.dumps(dict(values=values,compass_filter={'run_id':self.run_id},
                                      collection='socialtrend_technical.spark_records'),indent=2),flush=True)
                 if self.launch:

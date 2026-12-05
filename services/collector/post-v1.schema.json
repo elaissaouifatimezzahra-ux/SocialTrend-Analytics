@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:socialtrend:post:1.0",
+  "title": "Minimized public Bluesky post event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "source", "run_id", "post_id", "event_id", "operation", "event_time", "published_at", "text", "language", "hashtags"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "source": {"const": "bluesky-jetstream-v2"},
+    "run_id": {"type": "string", "pattern": "^[A-Za-z0-9-]{1,40}$"},
+    "post_id": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "event_id": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "operation": {"enum": ["create", "update", "delete"]},
+    "event_time": {"type": "string", "format": "date-time"},
+    "published_at": {"type": "string", "format": "date-time"},
+    "text": {"type": "string", "maxLength": 1000},
+    "language": {"type": "string", "pattern": "^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$"},
+    "hashtags": {"type": "array", "maxItems": 20, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 64}}
+  }
+}

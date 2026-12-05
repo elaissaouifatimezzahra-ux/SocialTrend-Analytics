@@ -12,6 +12,12 @@ La tâche **2.4 MongoDB est clôturée : 26/26 critères PASS** en standalone, d
 
 La tâche **2.5 est clôturée sur le plan fonctionnel local par groupes : 29 critères PASS, 1 NON EXÉCUTÉ**. Kafka a persisté les six événements ; Spark/HDFS ont validé **6 reçus, 5 uniques, 1 doublon**, Parquet et reprise du checkpoint HDFS ; le groupe HDFS/Spark/MongoDB a validé **AI=2, Morocco=2, Football=1**, avec trois documents après replay des upserts. **La simultanéité complète des quatre technologies reste non démontrée.** Les 93 critères individuels, cinq PASS antérieurs et 17 tests préparatoires sont conservés ; **28 tests d’intégration/préparation PASS** au total. MongoDB utilise exceptionnellement 1 024 Mio pour les groupes ; budget disque d’intégration porté à 4 Gio sur autorisation, baselines inchangées. Profil normal conservé, tous les services actuellement arrêtés, aucun téléchargement/rebuild ni réserve de sécurité levée. Les essais lite refusés restent archivés. Voir [les preuves, les 30 critères et la démonstration PowerShell/Compass](docs/integration-setup.md). Le pipeline métier et la phase 3 ne sont pas commencés.
 
+**Première version métier phases 3–5 réalisée et vérifiée localement par groupes, le 5 décembre 2026 :** run `bluesky-20261205-b`, **1 000 événements réels Kafka confirmés puis relus après redémarrage en 78,77 s** (959 créations, une modification, 40 suppressions). **1 000 lignes Bronze, 958 Silver, 554 hashtags distincts**, six datasets Gold et **1 115 documents MongoDB** cohérents après deux passes d’upserts. Reprise du checkpoint HDFS avec mêmes offsets et identifiant, aucune nouvelle entrée ; rétention vérifiée sur quatre snapshots, aucun expiré. La validation croisée des preuves est PASS ; les erreurs intermédiaires restent archivées. Aucune simultanéité des quatre technologies revendiquée.
+
+**27 tests métier et 19 tests ciblés de non-régression PASS via unittest** ; Pytest n’est pas installé sur l’hôte et n’a pas été installé hors autorisation. Dépendances limitées aux deux clients autorisés, images et profil normal conservés. Exceptions disque expressément autorisées : Spark **4 Gio/garde3,9**, MongoDB **5 Gio/garde4,9** pour les commandes métier explicites ; baselines, réserve de 12 Gio et gardes mémoire intactes. Les réserves de sécurité, d’expiration physique et de reprise après crash demeurent ; pas de transaction atomique globale. Voir [collecte](docs/collector-setup.md), [Streaming et incidents](docs/streaming-pipeline.md), [Batch et démonstration](docs/batch-analytics.md), [contrats](docs/data-contracts.md). **API, frontend et NLP ne sont pas commencés.**
+
+Les mentions d’absence de collecte ou de phases suivantes dans les comptes rendus des phases 0–2 ci-dessus décrivent leur état historique, complété par ce bilan métier.
+
 ## Objectifs
 
 - Collecter des publications réelles et les ingérer avec Kafka.
@@ -97,4 +103,4 @@ Le développement privilégiera un débit borné, des rétentions limitées et d
 
 `.env.example` contient uniquement des exemples fictifs, sans effet tant qu’aucun composant ne les lit. Ne jamais y placer de vrais identifiants. Les fichiers `.env` locaux sont ignorés par Git ; cette protection ne remplace pas une vérification avant publication.
 
-Travailler tâche par tâche. Seule la mission 2.1 HDFS A est autorisée dans la phase 2 ; traiter ses blocages avant démarrage et attendre validation avant toute autre tâche. Aucun commit ni push automatique.
+Travailler dans le périmètre autorisé : phases 3, 4 et 5, par groupes qualifiés et sous les gardes existantes. Les phases NLP/API/frontend restent hors périmètre. Aucun commit ni push automatique.
