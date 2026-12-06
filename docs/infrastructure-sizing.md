@@ -1,5 +1,11 @@
 # Dimensionnement de l’infrastructure — phase 1
 
+## Mesures NLP et exceptions phases 6–7, 6 décembre 2026
+
+Les [mesures et refus NLP](nlp-setup.md#ressources-pause-et-incidents) complètent les diagnostics historiques ci-dessous. Inférence CPU séparée, Docker Desktop temporairement arrêté sur autorisation puis repris : pic working set 1 063,77 Mio, mémoire privée 1 792,02 Mio, minimum Windows disponible 4 070,49 Mio pendant la dernière tentative reprise. Admission conservée à 4,5 Gio ; ces mesures ne garantissent pas une consommation simultanée avec Spark.
+
+La tentative de reprise MLlib a été refusée à 2 812,97 Mio Windows pour 2 816 requis, sans abaisser les seuils. Dernier relevé : 2 735,79 Mio Windows, C: libre 138,591 Gio, tous les conteneurs arrêtés. Publication HDFS/Spark/MongoDB : seuil froid conservé de 3 840 Mio. Enveloppes disque expressément autorisées pour ces phases : Spark 10 Gio/garde 9,9 et MongoDB 11 Gio/garde 10,9, baselines et réserve de 12 Gio intactes ; anciens lanceurs normaux inchangés. Environnement NLP déjà installé 2 035 163 006 octets, inventorié séparément ; nouvelle enveloppe API/frontend/Node 1 Gio non consommée par une installation. Aucune attribution intégrale des variations du disque au projet.
+
 ## Mesures métier des phases 3–5 — 5 décembre 2026
 
 Les profils métier réutilisent les images et volumes qualifiés. Les montants suivants sont des **pics cgroup réellement observés**, pas des heaps Java ni une preuve que les quatre technologies peuvent tourner ensemble.

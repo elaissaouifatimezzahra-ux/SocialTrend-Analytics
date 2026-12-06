@@ -1,106 +1,114 @@
 # SocialTrend Analytics
 
-Projet académique d’ingénierie Big Data pour analyser les tendances des réseaux sociaux en temps quasi réel à partir de publications réelles de Bluesky Jetstream.
+Plateforme académique Big Data d’analyse de publications Bluesky : collecte bornée, HDFS/Parquet, Spark, intelligence artificielle et application locale de consultation.
 
 ## État du projet
 
-**Phase 0 validée**, commit `236f44f`. La **phase 1 est validée sur les plans documentaire et architectural** ; ses réserves restent à traiter par composant. Le **4 décembre 2026, les 18 critères techniques de la mission 2.1 HDFS A sont PASS** : persistance et absence de reformatage vérifiées, JVM arrêtées proprement et reprises, interface disponible sur [localhost:19870](http://localhost:19870) via le proxy Nginx optionnel. Les trois services sont healthy au dernier contrôle ; les démons restent sur le réseau interne. Seuils conservés : **1,875 Gio pour HDFS seul, 1,9375 Gio avec administration**. L’image Hadoop et les volumes sont conservés. Les réserves OS/JAR, les alertes de paquets du proxy et l’incident Docker intermédiaire sont explicités dans [les résultats et limites](docs/hdfs-setup.md).
+Les phases 0–5 et leurs preuves sont conservées, dernier commit utilisateur `6c69712`. Infrastructure qualifiée par groupes : **122/123 critères**, simultanéité complète non démontrée.
 
-La tâche **2.2 Kafka** a obtenu **22/22 critères techniques PASS** ; voir [configuration et réserves](docs/kafka-setup.md). La tâche **2.3 Spark obtient 27/27 critères techniques PASS le 5 décembre**, les 17 preuves antérieures étant conservées : Parquet HDFS, Streaming Kafka avec reprise et UI complète validés **séquentiellement**. L’image existante est réutilisée et la garde disque historique est de nouveau satisfaite sans réinitialisation. L’essai simultané Spark/HDFS/Kafka reste **NON EXÉCUTÉ**, refusé sous le seuil de 4,4375 Gio. HDFS, son proxy et Kafka sont repris ; Spark/proxy UI arrêtés après démonstration. Voir [les preuves, réserves de sécurité et commandes](docs/spark-setup.md). Cette validation de la tâche 2.3 ne clôt pas la phase 2 ; collecte, pipelines métier, modèles, API et dashboard restent non implémentés.
+Run réel `bluesky-20261205-b` : **1 000 événements, 958 publications Silver, 554 hashtags distincts**. Phase 6 validée fonctionnellement par groupes : **912 textes analysés, 46 vides ignorés, zéro échec ; 410 neutres, 266 négatifs, 236 positifs**. MLlib TF-IDF/KMeans : cinq groupes exploratoires, 522 publications assignées, 436 non assignées, silhouette faible **0,030783**. Les 958 lignes enrichies et deux Gold sont relus ; persistance après redémarrage HDFS, permissions 700, cohérence et upserts MongoDB vérifiés. **1 124 documents MongoDB**, dont quatre agrégats de sentiment et cinq de sujets. Aucun modèle retéléchargé ni inférence complète répétée. Voir [les preuves NLP](docs/nlp-setup.md).
 
-La tâche **2.4 MongoDB est clôturée : 26/26 critères PASS** en standalone, dont la consultation Compass confirmée manuellement par l’utilisateur, sans test graphique automatisé. Les 25 preuves techniques précédentes sont conservées. L’extension exceptionnelle du budget MongoDB à **3 Gio**, garde prudente **2,9 Gio**, est vérifiée avec la baseline historique inchangée ; l’origine de la variation globale disque reste non déterminée. Aucun budget des autres composants n’est modifié. Le test Spark–MongoDB est reporté à la tâche 2.5, sous réserve de qualification de sécurité du connecteur. Voir [le guide MongoDB et ses réserves](docs/mongodb-setup.md).
+Phase 7 : API et huit pages React implémentées, TypeScript/build Vite et **49 tests automatisés PASS**. Les résultats réels HTTP/graphique et l’état final des services sont distingués dans [le guide web](docs/web-setup.md). Un build ou un test en mémoire ne suffit pas à prouver le fonctionnement avec MongoDB.
 
-La tâche **2.5 est clôturée sur le plan fonctionnel local par groupes : 29 critères PASS, 1 NON EXÉCUTÉ**. Kafka a persisté les six événements ; Spark/HDFS ont validé **6 reçus, 5 uniques, 1 doublon**, Parquet et reprise du checkpoint HDFS ; le groupe HDFS/Spark/MongoDB a validé **AI=2, Morocco=2, Football=1**, avec trois documents après replay des upserts. **La simultanéité complète des quatre technologies reste non démontrée.** Les 93 critères individuels, cinq PASS antérieurs et 17 tests préparatoires sont conservés ; **28 tests d’intégration/préparation PASS** au total. MongoDB utilise exceptionnellement 1 024 Mio pour les groupes ; budget disque d’intégration porté à 4 Gio sur autorisation, baselines inchangées. Profil normal conservé, tous les services actuellement arrêtés, aucun téléchargement/rebuild ni réserve de sécurité levée. Les essais lite refusés restent archivés. Voir [les preuves, les 30 critères et la démonstration PowerShell/Compass](docs/integration-setup.md). Le pipeline métier et la phase 3 ne sont pas commencés.
+La supervision Prometheus/Grafana, la nouvelle CI/CD et les livrables académiques sont explicitement exclus de cette mission finale. Aucun commit/push automatique.
 
-**Première version métier phases 3–5 réalisée et vérifiée localement par groupes, le 5 décembre 2026 :** run `bluesky-20261205-b`, **1 000 événements réels Kafka confirmés puis relus après redémarrage en 78,77 s** (959 créations, une modification, 40 suppressions). **1 000 lignes Bronze, 958 Silver, 554 hashtags distincts**, six datasets Gold et **1 115 documents MongoDB** cohérents après deux passes d’upserts. Reprise du checkpoint HDFS avec mêmes offsets et identifiant, aucune nouvelle entrée ; rétention vérifiée sur quatre snapshots, aucun expiré. La validation croisée des preuves est PASS ; les erreurs intermédiaires restent archivées. Aucune simultanéité des quatre technologies revendiquée.
-
-**27 tests métier et 19 tests ciblés de non-régression PASS via unittest** ; Pytest n’est pas installé sur l’hôte et n’a pas été installé hors autorisation. Dépendances limitées aux deux clients autorisés, images et profil normal conservés. Exceptions disque expressément autorisées : Spark **4 Gio/garde3,9**, MongoDB **5 Gio/garde4,9** pour les commandes métier explicites ; baselines, réserve de 12 Gio et gardes mémoire intactes. Les réserves de sécurité, d’expiration physique et de reprise après crash demeurent ; pas de transaction atomique globale. Voir [collecte](docs/collector-setup.md), [Streaming et incidents](docs/streaming-pipeline.md), [Batch et démonstration](docs/batch-analytics.md), [contrats](docs/data-contracts.md). **API, frontend et NLP ne sont pas commencés.**
-
-Les mentions d’absence de collecte ou de phases suivantes dans les comptes rendus des phases 0–2 ci-dessus décrivent leur état historique, complété par ce bilan métier.
-
-## Objectifs
-
-- Collecter des publications réelles et les ingérer avec Kafka.
-- Stocker les données dans HDFS au format Parquet.
-- Nettoyer et dédupliquer les données en Batch et en Streaming avec Spark.
-- Détecter les tendances, hashtags populaires et pics de popularité.
-- Analyser les sentiments et classifier les thèmes.
-- Produire des alertes, un dashboard interactif et des rapports.
-- Observer les traitements et l’infrastructure avec Prometheus et Grafana.
-
-## Architecture prévisionnelle
+## Architecture et technologies
 
 ```text
-Bluesky Jetstream -> Collector -> Kafka -> Spark Structured Streaming
-                                              |            |
-                                              v            v
-                                         HDFS / Parquet   MongoDB
-                                              |            ^
-                                              v            |
-                                         Spark Batch ------+
-                                              |
-                                         NLP (à intégrer)
-
-MongoDB -> FastAPI -> React / TypeScript / Vite / ECharts
-Services et infrastructure -> Prometheus -> Grafana
+Bluesky Jetstream → Kafka → Spark Streaming → HDFS Bronze/Silver
+                                  ↓
+                         Spark Batch → Gold Parquet
+Silver → transfert privé → Transformers CPU hors ligne → Spark MLlib
+                                  ↓
+                       Silver enrichi + Gold NLP
+                                  ↓
+                    Publication PyMongo par groupes
+                                  ↓
+               MongoDB reader → FastAPI → React / ECharts
 ```
 
-L’intégration NLP, les contrats de données et les chemins précis d’écriture seront validés avant implémentation. Les rapports et alertes seront exposés via l’API selon des modalités à définir ; aucun envoi externe n’est prévu à ce stade.
+Python 3.11, Hadoop HDFS 3.4.3, Kafka KRaft 4.3.2, Spark/PySpark 3.5.10, Scala 2.12, MongoDB 8.0.38, Transformers/PyTorch CPU existants, FastAPI 0.165.0, React 19.3.1, TypeScript 7.0.2, Vite 8.4.0, ECharts 6.1.0, Docker Compose. [Versions, digests et réserves](docs/compatibility-matrix.md), [décisions](docs/technical-decisions.md). Aucun fonctionnement continu simultané ni haute disponibilité revendiqué.
 
-## Technologies validées
+## Fonctionnalités
 
-| Domaine | Technologies |
-| --- | --- |
-| Langage des services et traitements | Python 3.11 |
-| Ingestion | Apache Kafka, Bluesky Jetstream |
-| Stockage analytique | Apache Hadoop HDFS 3.4.3, Apache Parquet |
-| Traitements | Apache Spark, PySpark, Spark Structured Streaming |
-| Apprentissage et NLP | Spark MLlib, Hugging Face Transformers |
-| Stockage de consultation | MongoDB 8 |
-| API | FastAPI |
-| Interface | React, TypeScript, Vite, Apache ECharts |
-| Exécution locale | Docker Compose, Windows 11 avec WSL 2 |
-| Supervision | Prometheus, Grafana |
-| Qualité et CI | Pytest, GitHub Actions |
+- Collecte réelle bornée, confirmations Kafka, nettoyage, déduplication et checkpoints HDFS.
+- Batch : hashtags, périodes UTC, langues, qualité et alertes lorsque l’historique est suffisant.
+- Sentiments hors ligne, statuts explicites pour les textes vides/langues inconnues, sujets exploratoires MLlib.
+- API MongoDB reader, pagination, sélection de run, filtres temporels sur les buckets, CSV agrégés.
+- Huit pages Navy Blue Premium : Overview, Trending Hashtags, Sentiment Analysis, Topic Discovery, Timeline Analytics, Alerts, Reports, Data Quality and Pipeline Statistics.
+- Graphiques ECharts, tableaux, filtres, pagination, actualisation, états de chargement, vides et erreurs ; interface responsive.
 
-Les versions exactes de [la matrice de compatibilité](docs/compatibility-matrix.md) sont retenues comme références initiales, sans modification de leurs valeurs ni levée des réserves. Aucun remplacement de technologie validée n’est autorisé sans accord ; les dépendances transitives devront être verrouillées et testées lors d’une phase ultérieure autorisée.
+Aucun texte, identifiant de publication ou secret exposé. Groupes de moins de cinq masqués : le classement public peut contenir peu de hashtags. Aucune tendance émergente fabriquée sur l’échantillon court. Pipeline présente des statistiques métier, pas un monitoring d’infrastructure.
 
-## Contraintes de conception
+## Prérequis et installation reproductible
 
-La machine dispose d’un Intel Core i7-13650HX (14 cœurs, 20 threads), de 16 Go de RAM, de 7,61 Go alloués à Docker et d’environ 31 Go de disque libre au cadrage. Les images `apache/hadoop:3.4.3` et `mongo:8` sont signalées comme déjà disponibles ; leur présence et leur fonctionnement n’ont pas été vérifiés lors de cette initialisation.
+Windows 11/WSL 2, Python 3.11, Docker Desktop, images/volumes SocialTrend qualifiés et secrets MongoDB existants. Les dépendances sont déjà installées sur ce poste : **aucune réinstallation pour une démonstration normale**.
 
-Le [diagnostic finalisé du 30 novembre 2026](docs/infrastructure-sizing.md) relève **34,361 Gio de disque libre**, **1,367 Gio de RAM physique libre** et **7,611 Gio de mémoire totale Docker**. Docker Desktop est actif et les anciens conteneurs, images, volumes et réseaux ont été inventoriés sans modification. Un écart persiste entre les compteurs de `docker info` et les états `ps`/`inspect` ; les chiffres du cadrage ci-dessus sont historiques.
+```powershell
+Set-Location C:\Users\ep\Documents\SocialTrend-Analytics
+# Uniquement si reproduction de l’environnement web nécessaire :
+python scripts/setup-web.py
+$NodeDir=(Resolve-Path infrastructure/runtime/web/node-v24.22.3-win-x64).Path
+$env:PATH="$NodeDir;$env:PATH" # session courante seulement
+& "$NodeDir/node.exe" "$NodeDir/node_modules/npm/bin/npm-cli.js" --prefix frontend run build
+```
 
-Le développement privilégiera un débit borné, des rétentions limitées et des scénarios d’exécution par phases. Les deux topologies sont retenues : **A pour le développement quotidien**, **B pour la démonstration avec deux DataNodes/deux workers Spark, sous condition de ressources disponibles**. Les ressources mesurées ne permettent pas encore de valider leur démarrage, et l’audit de dépendances conserve des réserves de sécurité. Faire fonctionner simultanément toute la plateforme n’est pas un critère acquis. Aucun ancien conteneur, volume ou jeu de données d’un autre projet ne doit être modifié ou supprimé.
+Locks : `services/api/requirements.lock` (versions et SHA-256 PyPI), `frontend/package-lock.json` (intégrités npm). API/Node portable dans le répertoire privé ignoré `infrastructure/runtime/web/`. Maximum cumulé web **1 Gio**, NLP existant inventorié séparément ; baselines et réserve disque de 12 Gio conservées. Aucun changement Windows/WSL ni image reconstruite.
 
-## Organisation
+## Démarrage et arrêt
 
-| Chemin | Responsabilité |
-| --- | --- |
-| `docs/` | Architecture, roadmap, décisions et gouvernance |
-| `infrastructure/` | Configuration Docker Compose HDFS A et futurs composants autorisés |
-| `services/collector/` | Collecte Bluesky Jetstream et publication Kafka |
-| `services/stream-processing/` | Traitements Spark Structured Streaming |
-| `services/batch-processing/` | Traitements Spark Batch et reporting |
-| `services/nlp/` | Sentiment et classification thématique |
-| `services/api/` | API FastAPI de consultation |
-| `frontend/` | Dashboard React et visualisations ECharts |
-| `monitoring/` | Métriques, Prometheus et Grafana |
-| `scripts/` | Futurs outils de développement et d’exploitation |
-| `tests/` | Futurs tests automatisés |
-| `data/` | Emplacement local de données, exclues de Git |
+```powershell
+.\scripts\start-web.ps1
+python scripts/web.py status
+Start-Process 'http://localhost:15173'
+Start-Process 'http://localhost:18000/docs'
+# Après consultation :
+.\scripts\stop-web.ps1
+```
 
-## Documentation et méthode
+- Dashboard : **http://localhost:15173**.
+- Swagger : **http://localhost:18000/docs** ; schéma `/openapi.json`.
+- API : **http://localhost:18000/api/overview** ; santé réelle `/health`.
 
-- [Instructions permanentes](AGENTS.md)
-- [Architecture technique](docs/architecture.md)
-- [Roadmap et critères de validation](docs/roadmap.md)
-- [Décisions techniques](docs/technical-decisions.md)
-- [Gouvernance des données](docs/data-governance.md)
-- [Matrice de compatibilité et sources](docs/compatibility-matrix.md)
-- [Diagnostic et dimensionnement des deux topologies](docs/infrastructure-sizing.md)
-- [Plan réseau, volumes et rétentions](docs/network-and-storage.md)
+Exposition uniquement sur 127.0.0.1. MongoDB conserve son relais local 27018. Le démarrage consulte le dernier run publié non expiré, **sans collecte ni inférence**. Admission à froid : **3 072 Mio Windows / 2 112 Mio Docker**, puis contrôles progressifs et surveillance. Aucun traitement SocialTrend concurrent ; ne pas contourner un refus. Le détail des routes et de la sécurité est dans [le guide web](docs/web-setup.md).
 
-`.env.example` contient uniquement des exemples fictifs, sans effet tant qu’aucun composant ne les lit. Ne jamais y placer de vrais identifiants. Les fichiers `.env` locaux sont ignorés par Git ; cette protection ne remplace pas une vérification avant publication.
+## Traitements par groupes
 
-Travailler dans le périmètre autorisé : phases 3, 4 et 5, par groupes qualifiés et sous les gardes existantes. Les phases NLP/API/frontend restent hors périmètre. Aucun commit ni push automatique.
+Les résultats actuels sont déjà calculés. Pour une **nouvelle collecte explicitement souhaitée**, utiliser un nouveau run, maximum 1 000 événements / 300 secondes. Arrêter le web avant les calculs ; chaque groupe s’arrête ensuite proprement.
+
+```powershell
+.\scripts\stop-web.ps1
+$RunId='bluesky-'+(Get-Date -Format 'yyyyMMdd-HHmmss')
+.\scripts\socialtrend.ps1 -Action collect -RunId $RunId -Maximum 1000 -Seconds 300
+.\scripts\socialtrend.ps1 -Action stream -RunId $RunId
+.\scripts\socialtrend.ps1 -Action batch -RunId $RunId
+.\scripts\socialtrend.ps1 -Action publish -RunId $RunId
+.\scripts\socialtrend.ps1 -Action nlp-export -RunId $RunId
+.\scripts\socialtrend.ps1 -Action nlp-infer -RunId $RunId
+.\scripts\socialtrend.ps1 -Action nlp-topics -RunId $RunId
+.\scripts\socialtrend.ps1 -Action nlp-enrich -RunId $RunId
+.\scripts\socialtrend.ps1 -Action nlp-publish -RunId $RunId
+.\scripts\socialtrend.ps1 -Action show -RunId $RunId
+.\scripts\start-web.ps1
+```
+
+Les lanceurs réutilisent la logique qualifiée et les gardes existantes. Corriger une étape échouée avant la suivante. Inférence : 4,5 Gio Windows à froid, services arrêtés ; une preuve complète intègre est réutilisée sans charger le modèle. Les petits corpus peuvent manquer de vocabulaire partagé pour MLlib ; aucun sujet fictif créé. Ce workflow complet sur un nouveau run n’a pas été rejoué par une nouvelle collecte pendant cette mission ; les étapes finales utilisent le run réel conservé.
+
+## Tests et démonstration
+
+```powershell
+& infrastructure/runtime/web/venv/Scripts/python.exe -m unittest tests.test_api tests.test_nlp_runtime tests.test_sentiment tests.test_business -v
+python -m compileall -q services scripts tests
+# Web démarré sous garde :
+python tests/verify_web_live.py --run-id bluesky-20261205-b
+git status --short --untracked-files=all
+git diff --check
+```
+
+Tests Python exécutés via unittest ; Pytest n’a pas été installé uniquement pour cette validation. Les fixtures synthétiques sont réservées aux tests, jamais à l’application. [Checklist des huit pages et interactions](docs/web-setup.md#pages-et-démonstration-manuelle).
+
+## Limites et documentation
+
+Le PC de 16 Go impose les groupes de services. Refus mémoire et essais échoués archivés. Silhouette faible, qualité NLP non évaluée sur un corpus humain représentatif, confiance différente de précision, biais multilingues ; licence de redistribution du modèle non qualifiée. Réserves JVM/JAR/OS et connecteur Spark conservées, aucun JAR remplacé. Pas de transaction atomique HDFS/MongoDB ni garantie sur tous les crashs. Expiration physique des nouvelles sorties NLP HDFS à qualifier ; aucun effacement. Swagger UI utilise ses ressources CDN par défaut ; le dashboard est compilé localement.
+
+Guides : [collecte](docs/collector-setup.md), [Streaming](docs/streaming-pipeline.md), [Batch](docs/batch-analytics.md), [NLP](docs/nlp-setup.md), [web](docs/web-setup.md), [contrats](docs/data-contracts.md), [gouvernance](docs/data-governance.md), [ressources](docs/infrastructure-sizing.md), [roadmap](docs/roadmap.md). Les bilans historiques restent dans les guides par composant. Données, modèles, binaires, caches, secrets et preuves privées sont exclus de Git.

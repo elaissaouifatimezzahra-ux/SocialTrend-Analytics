@@ -8,6 +8,12 @@ Les cinq volumes SocialTrend existants sont réutilisés avec exclusivité des p
 
 Inventaire : images et volumes conservés ; réseaux SocialTrend/anciens TP inchangés. Le bridge intégré change d’identifiant dans les relevés d’environnement, cause non déterminée, aucune réparation entreprise. Les anciens conteneurs de TP ne sont ni démarrés, ni modifiés, ni supprimés. Les preuves détaillées restent privées dans le runtime et [les mesures](infrastructure-sizing.md).
 
+## Application web locale, 6 décembre 2026
+
+FastAPI natif écoute uniquement `127.0.0.1:18000`, dashboard statique uniquement `127.0.0.1:15173`. Aucun nouveau port Big Data publié, aucun réseau TP raccordé ; le relais MongoDB existant conserve `127.0.0.1:27018`, destination fixe interne `mongodb:27017`. API authentifiée comme reader, aucun mot de passe dans le navigateur. Les ports ont été contrôlés libres avant lancement, les lectures réelles reader et ressources HTTP sont testées dans [le guide web](web-setup.md).
+
+Aucun nouveau volume Docker pour le web. Locks en Git ; dépendances, caches, roues et Node portable dans `infrastructure/runtime/web/`, `frontend/node_modules` et `frontend/dist`, exclus de Git, enveloppe supplémentaire totale 1 Gio. Pas de changement des baselines Spark/Mongo ni des volumes existants. Silver NLP privé sous `/socialtrend/silver/enriched_posts/run_id=…` et Gold sous `/socialtrend/gold/{sentiments,topics}/run_id=…` : permissions 700 contrôlées après redémarrage. Expiration physique de ces nouveaux chemins HDFS à qualifier ; MongoDB garde `expires_at`/TTL et l’API exclut les agrégats expirés.
+
 ## Plan historique de phase 1
 
 Plan de phase 1 du **30 novembre 2026**, statut **Proposé hors périmètres HDFS, Kafka et Spark A local réalisés**. Mise à jour HDFS/Kafka du 4 décembre, complément Spark du 5 décembre ci-dessous : HDFS A et son proxy admin sont implémentés et testés ; voir [les preuves et limites](hdfs-setup.md). Kafka A est testé sur backend interne, listeners INTERNAL 9092 et CONTROLLER 9093 sans publication Windows, volume `socialtrend-a_kafka-data` ; [preuves, rétention réellement appliquée et limites](kafka-setup.md). Les inventaires historiques et les propositions des autres composants restent à revalider avant leur mise en œuvre. Voir [le dimensionnement](infrastructure-sizing.md) et [la matrice](compatibility-matrix.md).

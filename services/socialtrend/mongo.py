@@ -6,21 +6,21 @@ from datetime import datetime, timedelta, timezone
 COLLECTIONS=('trends','hashtag_stats','hourly_metrics','daily_metrics','alerts','pipeline_metrics')
 
 
-def document(run_id, collection, row, expires_at):
-    if collection not in COLLECTIONS: raise ValueError('Unapproved business collection')
+def document(run_id, collection, row, expires_at,allowed=COLLECTIONS):
+    if collection not in allowed: raise ValueError('Unapproved business collection')
     payload=dict(row)
     key=json.dumps([run_id,collection,payload],sort_keys=True,separators=(',',':'),ensure_ascii=False)
     return dict(payload,_id=hashlib.sha256(key.encode()).hexdigest(),run_id=run_id,
                 schema_version='1.0',expires_at=expires_at)
 
 
-def publish(client, run_id, results, created_at):
+def publish(client, run_id, results, created_at,allowed=COLLECTIONS):
     from pymongo import UpdateOne
     total=0; proofs={}
     expires=datetime.fromisoformat(created_at.replace('Z','+00:00'))+timedelta(days=7)
     for name, rows in results.items():
-        if name not in COLLECTIONS or len(rows)>5000: raise ValueError('Publication bound')
-        docs=[document(run_id,name,row,expires) for row in rows]
+        if name not in allowed or len(rows)>5000: raise ValueError('Publication bound')
+        docs=[document(run_id,name,row,expires,allowed) for row in rows]
         col=client.socialtrend_db[name]
         for start in range(0,len(docs),100):
             col.bulk_write([UpdateOne({'_id':d['_id']},{'$setOnInsert':d},upsert=True)

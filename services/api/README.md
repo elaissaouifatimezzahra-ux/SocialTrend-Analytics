@@ -1,5 +1,5 @@
 # API
 
-Accueillera l’API FastAPI de consultation des agrégats MongoDB, tendances, alertes et rapports. Contrats, pagination, filtres, fraîcheur des données, erreurs et contrôle d’accès seront définis avant implémentation.
+API FastAPI en lecture seule des agrégats MongoDB via le compte reader existant. Routes et projections explicites dans `app.py` et `repository.py`, dépendances Windows/Python 3.11 verrouillées avec hashes dans `requirements.lock`.
 
-Aucune route ni dépendance n’est créée. L’API devra respecter [la gouvernance](../../docs/data-governance.md) et minimiser l’exposition de contenu personnel.
+Voir [installation, lancement, contrat HTTP et validation](../../docs/web-setup.md) et [gouvernance](../../docs/data-governance.md). Aucun texte ni identifiant individuel exposé ; aucune modification de donnée via HTTP. Démarrage depuis la racine avec `scripts/start-web.ps1`.

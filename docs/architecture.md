@@ -2,6 +2,8 @@
 
 ## Statut et périmètre
 
+**Complément réalisé au 6 décembre 2026 :** les descriptions au futur ci-dessous conservent la cible initiale. Les phases 3–6 fonctionnent réellement par groupes : Jetstream/Kafka, Spark Streaming/HDFS, Batch/Gold, inférence CPU hors ligne séparée, MLlib seul puis enrichissement HDFS et publication PyMongo/MongoDB. Les neuf nouveaux agrégats NLP portent le total du run à 1 124 documents MongoDB. L’API FastAPI reader et le dashboard React/ECharts consultent ces snapshots, sans déclencher les calculs. [Résultats NLP](nlp-setup.md), [architecture web, contrôles et routes](web-setup.md). Prometheus/Grafana et toute nouvelle CI/CD sont explicitement retirés du périmètre final ; la page Pipeline expose seulement la qualité métier.
+
 Ce document décrit une cible, sans service implémenté ou démarré. La phase 0 est validée ; la phase 1 fournit des versions, ports et budgets proposés dans les documents spécialisés liés ci-dessous, sans validation d’exécution. Les schémas, débits et latences doivent encore être contractualisés et mesurés. « Temps quasi réel » est un objectif ; aucun engagement chiffré n’est encore établi.
 
 ## Flux de données

@@ -1,0 +1,4 @@
+# Heavy MLlib fitting runs alone on the already verified private transfer.
+services:
+  spark-integration-lite:
+    profiles: !override [nlp-topics]
